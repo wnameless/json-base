@@ -21,7 +21,6 @@ import java.nio.charset.StandardCharsets;
 import java.util.Base64;
 import java.util.Objects;
 import tools.jackson.databind.JsonNode;
-import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.node.ArrayNode;
 import tools.jackson.databind.node.ObjectNode;
 
@@ -35,35 +34,10 @@ import tools.jackson.databind.node.ObjectNode;
 public final class Jackson3JsonValue implements JsonValueCore<Jackson3JsonValue> {
 
   private final JsonNode jsonValue;
-  private final ObjectMapper mapper;
 
-  /**
-   * Creates a {@link Jackson3JsonValue} which writes JSON by {@link JsonNode#toString()}.
-   * 
-   * @param jsonValue a {@link JsonNode}
-   */
   public Jackson3JsonValue(JsonNode jsonValue) {
-    this(jsonValue, null);
-  }
-
-  /**
-   * Creates a {@link Jackson3JsonValue} which writes JSON by given {@link ObjectMapper}. All values
-   * derived from it (by {@link #asObject()}, {@link #asArray()}, etc.) use the same
-   * {@link ObjectMapper}.
-   * 
-   * @param jsonValue a {@link JsonNode}
-   * @param mapper an {@link ObjectMapper} used by {@link #toJson()} and {@link #toString()}, or
-   *        null to use {@link JsonNode#toString()}
-   */
-  public Jackson3JsonValue(JsonNode jsonValue, ObjectMapper mapper) {
     if (jsonValue == null) throw new NullPointerException();
     this.jsonValue = jsonValue;
-    this.mapper = mapper;
-  }
-
-  static String write(JsonNode node, ObjectMapper mapper) {
-    if (mapper == null) return node.toString();
-    return mapper.writeValueAsString(node);
   }
 
   @Override
@@ -98,12 +72,12 @@ public final class Jackson3JsonValue implements JsonValueCore<Jackson3JsonValue>
 
   @Override
   public Jackson3JsonObject asObject() {
-    return new Jackson3JsonObject((ObjectNode) jsonValue, mapper);
+    return new Jackson3JsonObject((ObjectNode) jsonValue);
   }
 
   @Override
   public Jackson3JsonArray asArray() {
-    return new Jackson3JsonArray((ArrayNode) jsonValue, mapper);
+    return new Jackson3JsonArray((ArrayNode) jsonValue);
   }
 
   @Override
@@ -180,7 +154,7 @@ public final class Jackson3JsonValue implements JsonValueCore<Jackson3JsonValue>
 
   @Override
   public String toString() {
-    return write(jsonValue, mapper);
+    return jsonValue.toString();
   }
 
   @Override

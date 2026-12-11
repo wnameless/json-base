@@ -20,6 +20,7 @@ import java.math.BigInteger;
 import java.util.Objects;
 import org.json.JSONArray;
 import org.json.JSONObject;
+import org.json.JSONString;
 import org.json.JSONTokener;
 import org.json.JSONWriter;
 
@@ -121,7 +122,49 @@ public final class OrgJsonValue implements JsonValueCore<OrgJsonValue> {
 
   @Override
   public int hashCode() {
-    return jsonValue.hashCode();
+    return similarHashCode(jsonValue);
+  }
+
+  /**
+   * Computes a hash code consistent with {@link JSONObject#similar(Object)} and
+   * {@link JSONArray#similar(Object)}, which {@link #equals(Object)} relies on. {@link JSONObject}
+   * and {@link JSONArray} do not override {@link Object#hashCode()}, so their own hash codes differ
+   * between similar instances.
+   * 
+   * @param value any org.json value
+   * @return a hash code
+   */
+  static int similarHashCode(Object value) {
+    if (value instanceof JSONObject jo) {
+      int hash = 0;
+      for (String key : jo.keySet()) {
+        hash += key.hashCode() ^ similarHashCode(jo.opt(key));
+      }
+      return hash;
+    }
+    if (value instanceof JSONArray ja) {
+      int hash = 1;
+      for (int i = 0; i < ja.length(); i++) {
+        hash = 31 * hash + similarHashCode(ja.opt(i));
+      }
+      return hash;
+    }
+    if (value instanceof Number n) {
+      // Non-finite numbers are never similar unless identical
+      if ((n instanceof Double || n instanceof Float) && !Double.isFinite(n.doubleValue())) {
+        return n.hashCode();
+      }
+      // Numbers are similar if their BigDecimal forms (built like org.json does) compare equal
+      try {
+        return new BigDecimal(n.toString()).stripTrailingZeros().hashCode();
+      } catch (NumberFormatException e) {
+        return n.getClass().hashCode();
+      }
+    }
+    if (value instanceof JSONString js) {
+      return Objects.hashCode(js.toJSONString());
+    }
+    return Objects.hashCode(value);
   }
 
   @Override

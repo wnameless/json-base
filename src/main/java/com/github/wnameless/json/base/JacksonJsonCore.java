@@ -18,6 +18,7 @@ package com.github.wnameless.json.base;
 import java.io.IOException;
 import java.io.Reader;
 import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 /**
@@ -51,7 +52,7 @@ public class JacksonJsonCore implements JsonCore<JacksonJsonValue> {
   @Override
   public JacksonJsonValue parse(String json) {
     try {
-      return new JacksonJsonValue(getInstance().readTree(json), mapper);
+      return new JacksonJsonValue(getInstance().readTree(json));
     } catch (JsonProcessingException e) {
       throw new RuntimeException(e);
     }
@@ -59,7 +60,32 @@ public class JacksonJsonCore implements JsonCore<JacksonJsonValue> {
 
   @Override
   public JacksonJsonValue parse(Reader jsonReader) throws IOException {
-    return new JacksonJsonValue(getInstance().readTree(jsonReader), mapper);
+    return new JacksonJsonValue(getInstance().readTree(jsonReader));
+  }
+
+  /**
+   * Writes given {@link JsonValueCore} as a JSON string with the {@link ObjectMapper} of this
+   * {@link JacksonJsonCore}, so its write settings (e.g. {@code StreamWriteConstraints},
+   * {@code SerializationFeature.INDENT_OUTPUT}) apply. A {@link JacksonJsonCore} created
+   * without an {@link ObjectMapper} returns {@code jsonValue.toJson()}.
+   * 
+   * @param jsonValue a {@link JsonValueCore} whose source is a Jackson {@link JsonNode}
+   * @return a JSON string
+   * @throws IllegalArgumentException if the source of given {@link JsonValueCore} is not a
+   *         Jackson {@link JsonNode}
+   */
+  @Override
+  public String toJson(JsonValueCore<?> jsonValue) {
+    if (!(jsonValue.getSource() instanceof JsonNode node)) {
+      throw new IllegalArgumentException(
+          "Source of given JsonValueCore must be a Jackson JsonNode");
+    }
+    if (mapper == null) return jsonValue.toJson();
+    try {
+      return mapper.writeValueAsString(node);
+    } catch (JsonProcessingException e) {
+      throw new RuntimeException(e);
+    }
   }
 
 }

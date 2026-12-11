@@ -158,7 +158,7 @@ public final class OrgJsonArray implements JsonArrayCore<OrgJsonValue> {
 
   @Override
   public int hashCode() {
-    return jsonArray.hashCode();
+    return OrgJsonValue.similarHashCode(jsonArray);
   }
 
   @Override

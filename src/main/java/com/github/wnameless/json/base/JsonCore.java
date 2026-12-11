@@ -45,4 +45,19 @@ public interface JsonCore<JVC extends JsonValueCore<JVC>> {
    */
   JsonValueCore<JVC> parse(Reader jsonReader) throws IOException;
 
+  /**
+   * Writes given {@link JsonValueCore} as a JSON string with the settings of this {@link JsonCore},
+   * which {@link Jsonable#toJson()} of the value itself does not know about.<br>
+   * <br>
+   * The default implementation returns {@code jsonValue.toJson()}.
+   * 
+   * @param jsonValue a {@link JsonValueCore} of the JSON implementation of this {@link JsonCore}
+   * @return a JSON string
+   * @throws IllegalArgumentException if this {@link JsonCore} cannot write given
+   *         {@link JsonValueCore}
+   */
+  default String toJson(JsonValueCore<?> jsonValue) {
+    return jsonValue.toJson();
+  }
+
 }

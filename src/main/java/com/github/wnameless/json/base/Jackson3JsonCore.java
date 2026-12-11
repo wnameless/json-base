@@ -17,6 +17,7 @@ package com.github.wnameless.json.base;
 
 import java.io.IOException;
 import java.io.Reader;
+import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
 /**
@@ -49,12 +50,33 @@ public class Jackson3JsonCore implements JsonCore<Jackson3JsonValue> {
 
   @Override
   public Jackson3JsonValue parse(String json) {
-    return new Jackson3JsonValue(getInstance().readTree(json), mapper);
+    return new Jackson3JsonValue(getInstance().readTree(json));
   }
 
   @Override
   public Jackson3JsonValue parse(Reader jsonReader) throws IOException {
-    return new Jackson3JsonValue(getInstance().readTree(jsonReader), mapper);
+    return new Jackson3JsonValue(getInstance().readTree(jsonReader));
+  }
+
+  /**
+   * Writes given {@link JsonValueCore} as a JSON string with the {@link ObjectMapper} of this
+   * {@link Jackson3JsonCore}, so its write settings (e.g. {@code StreamWriteConstraints},
+   * {@code SerializationFeature.INDENT_OUTPUT}) apply. A {@link Jackson3JsonCore} created
+   * without an {@link ObjectMapper} returns {@code jsonValue.toJson()}.
+   * 
+   * @param jsonValue a {@link JsonValueCore} whose source is a Jackson 3 {@link JsonNode}
+   * @return a JSON string
+   * @throws IllegalArgumentException if the source of given {@link JsonValueCore} is not a
+   *         Jackson 3 {@link JsonNode}
+   */
+  @Override
+  public String toJson(JsonValueCore<?> jsonValue) {
+    if (!(jsonValue.getSource() instanceof JsonNode node)) {
+      throw new IllegalArgumentException(
+          "Source of given JsonValueCore must be a Jackson 3 JsonNode");
+    }
+    if (mapper == null) return jsonValue.toJson();
+    return mapper.writeValueAsString(node);
   }
 
 }

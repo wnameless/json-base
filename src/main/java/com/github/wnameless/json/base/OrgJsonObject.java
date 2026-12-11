@@ -166,7 +166,7 @@ public final class OrgJsonObject implements JsonObjectCore<OrgJsonValue> {
 
   @Override
   public int hashCode() {
-    return jsonObject.hashCode();
+    return OrgJsonValue.similarHashCode(jsonObject);
   }
 
   @Override

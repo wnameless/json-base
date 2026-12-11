@@ -23,7 +23,15 @@ import jakarta.json.JsonReaderFactory;
 
 /**
  * 
- * The Jakarta implementation of {@link JsonCore}.
+ * The Jakarta implementation of {@link JsonCore}.<br>
+ * <br>
+ * It uses the default {@link JsonCore#toJson(JsonValueCore)}, which returns
+ * {@code jsonValue.toJson()}: a {@link JsonReaderFactory} does not expose the writer settings in
+ * its configuration (e.g. {@code JsonGenerator.PRETTY_PRINTING}). Parsson keeps that configuration
+ * in the values it parses, so they and the values derived from them are written with it. But a
+ * {@link JakartaJsonObject} or {@link JakartaJsonArray} changed by {@code set}, {@code add} or
+ * {@code remove} is rebuilt with the default configuration, and is written without it, as is
+ * any value not parsed by this {@link JakartaJsonCore}.
  * 
  * @author Wei-Ming Wu
  *

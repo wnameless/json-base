@@ -18,9 +18,7 @@ package com.github.wnameless.json.base;
 import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.util.Objects;
-import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
@@ -34,39 +32,10 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 public final class JacksonJsonValue implements JsonValueCore<JacksonJsonValue> {
 
   private final JsonNode jsonValue;
-  private final ObjectMapper mapper;
 
-  /**
-   * Creates a {@link JacksonJsonValue} which writes JSON by {@link JsonNode#toString()}.
-   * 
-   * @param jsonValue a {@link JsonNode}
-   */
   public JacksonJsonValue(JsonNode jsonValue) {
-    this(jsonValue, null);
-  }
-
-  /**
-   * Creates a {@link JacksonJsonValue} which writes JSON by given {@link ObjectMapper}. All values
-   * derived from it (by {@link #asObject()}, {@link #asArray()}, etc.) use the same
-   * {@link ObjectMapper}.
-   * 
-   * @param jsonValue a {@link JsonNode}
-   * @param mapper an {@link ObjectMapper} used by {@link #toJson()} and {@link #toString()}, or
-   *        null to use {@link JsonNode#toString()}
-   */
-  public JacksonJsonValue(JsonNode jsonValue, ObjectMapper mapper) {
     if (jsonValue == null) throw new NullPointerException();
     this.jsonValue = jsonValue;
-    this.mapper = mapper;
-  }
-
-  static String write(JsonNode node, ObjectMapper mapper) {
-    if (mapper == null) return node.toString();
-    try {
-      return mapper.writeValueAsString(node);
-    } catch (JsonProcessingException e) {
-      throw new RuntimeException(e);
-    }
   }
 
   @Override
@@ -101,12 +70,12 @@ public final class JacksonJsonValue implements JsonValueCore<JacksonJsonValue> {
 
   @Override
   public JacksonJsonObject asObject() {
-    return new JacksonJsonObject((ObjectNode) jsonValue, mapper);
+    return new JacksonJsonObject((ObjectNode) jsonValue);
   }
 
   @Override
   public JacksonJsonArray asArray() {
-    return new JacksonJsonArray((ArrayNode) jsonValue, mapper);
+    return new JacksonJsonArray((ArrayNode) jsonValue);
   }
 
   @Override
@@ -179,7 +148,7 @@ public final class JacksonJsonValue implements JsonValueCore<JacksonJsonValue> {
 
   @Override
   public String toString() {
-    return write(jsonValue, mapper);
+    return jsonValue.toString();
   }
 
   @Override

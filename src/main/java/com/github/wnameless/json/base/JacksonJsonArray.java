@@ -20,7 +20,6 @@ import java.math.BigInteger;
 import java.util.Iterator;
 import java.util.Objects;
 import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 
 /**
@@ -33,29 +32,10 @@ import com.fasterxml.jackson.databind.node.ArrayNode;
 public final class JacksonJsonArray implements JsonArrayCore<JacksonJsonValue> {
 
   private final ArrayNode jsonArray;
-  private final ObjectMapper mapper;
 
-  /**
-   * Creates a {@link JacksonJsonArray} which writes JSON by {@link ArrayNode#toString()}.
-   * 
-   * @param jsonArray an {@link ArrayNode}
-   */
   public JacksonJsonArray(ArrayNode jsonArray) {
-    this(jsonArray, null);
-  }
-
-  /**
-   * Creates a {@link JacksonJsonArray} which writes JSON by given {@link ObjectMapper}. All values
-   * derived from it use the same {@link ObjectMapper}.
-   * 
-   * @param jsonArray an {@link ArrayNode}
-   * @param mapper an {@link ObjectMapper} used by {@link #toJson()} and {@link #toString()}, or
-   *        null to use {@link ArrayNode#toString()}
-   */
-  public JacksonJsonArray(ArrayNode jsonArray, ObjectMapper mapper) {
     if (jsonArray == null) throw new NullPointerException();
     this.jsonArray = jsonArray;
-    this.mapper = mapper;
   }
 
   @Override
@@ -70,12 +50,12 @@ public final class JacksonJsonArray implements JsonArrayCore<JacksonJsonValue> {
 
   @Override
   public JacksonJsonValue remove(int index) {
-    return new JacksonJsonValue(jsonArray.remove(index), mapper);
+    return new JacksonJsonValue(jsonArray.remove(index));
   }
 
   @Override
   public JacksonJsonValue get(int index) {
-    return new JacksonJsonValue(jsonArray.get(index), mapper);
+    return new JacksonJsonValue(jsonArray.get(index));
   }
 
   @Override
@@ -86,7 +66,7 @@ public final class JacksonJsonArray implements JsonArrayCore<JacksonJsonValue> {
   @Override
   public Iterator<JacksonJsonValue> iterator() {
     return new TransformIterator<JsonNode, JacksonJsonValue>(jsonArray.iterator(),
-        node -> new JacksonJsonValue(node, mapper));
+        JacksonJsonValue::new);
   }
 
   @Override
@@ -166,7 +146,7 @@ public final class JacksonJsonArray implements JsonArrayCore<JacksonJsonValue> {
 
   @Override
   public JacksonJsonValue asValue() {
-    return new JacksonJsonValue(jsonArray, mapper);
+    return new JacksonJsonValue(jsonArray);
   }
 
   @Override
@@ -192,7 +172,7 @@ public final class JacksonJsonArray implements JsonArrayCore<JacksonJsonValue> {
 
   @Override
   public String toString() {
-    return JacksonJsonValue.write(jsonArray, mapper);
+    return jsonArray.toString();
   }
 
 }

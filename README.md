@@ -72,6 +72,23 @@ JsonCore<?> jsonCore = new JacksonJsonCore(); // new Jackson3JsonCore() if you a
 JsonValueCore<?> val = jsonCore.parse("{\"abc\":123}");
 ```
 
+`Jsonable#toJson` always writes with the default settings of the JSON implementation. To write with the settings of a JsonCore, such as a customized ObjectMapper or Gson, use `JsonCore#toJson` (since v3.1.0):
+```java
+// Raise the nesting depth limit of Jackson 3 (500 by default) for writing
+ObjectMapper mapper = JsonMapper.builder(JsonFactory.builder()
+    .streamWriteConstraints(StreamWriteConstraints.builder().maxNestingDepth(2000).build())
+    .build()).build();
+JsonCore<?> jsonCore = new Jackson3JsonCore(mapper);
+JsonValueCore<?> val = jsonCore.parse(json);
+String output = jsonCore.toJson(val); // written by the mapper, not by val.toJson()
+```
+- JacksonJsonCore and Jackson3JsonCore write with their ObjectMapper.
+- GsonJsonCore writes with its Gson, but always writes nulls, even if the Gson does not `serializeNulls()`.
+- OrgJsonCore has no settings and returns `val.toJson()`.
+- JakartaJsonCore returns `val.toJson()`. Values parsed by it keep the configuration of its JsonReaderFactory (e.g. `JsonGenerator.PRETTY_PRINTING`), but a JakartaJsonObject or JakartaJsonArray changed by `set`, `add` or `remove` is rebuilt with the default configuration.
+- The JsonCores created without settings (e.g. `new Jackson3JsonCore()`) also return `val.toJson()`.
+- A JsonCore of Jackson or Gson throws IllegalArgumentException for a value of another JSON implementation.
+
 Demo of some operations:
 ```java
 JsonObjectCore<?> obj = val.asObject();
@@ -134,6 +151,10 @@ public interface JsonCore<JVC extends JsonValueCore<?>> {
   JsonValueCore<JVC> parse(String json);
 
   JsonValueCore<JVC> parse(Reader jsonReader) throws IOException;
+
+  default String toJson(JsonValueCore<?> jsonValue) {
+    return jsonValue.toJson();
+  }
 
 }
 ```

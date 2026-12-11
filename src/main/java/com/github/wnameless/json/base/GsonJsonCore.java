@@ -31,6 +31,7 @@ import com.google.gson.JsonElement;
 public class GsonJsonCore implements JsonCore<GsonJsonValue> {
 
   private final Gson gson;
+  private final Gson writer;
 
   private static class LazyHolder {
     public static final Gson INSTANCE = new GsonBuilder().serializeNulls().create();
@@ -42,11 +43,13 @@ public class GsonJsonCore implements JsonCore<GsonJsonValue> {
 
   public GsonJsonCore() {
     gson = null;
+    writer = null;
   }
 
   public GsonJsonCore(Gson gson) {
     if (gson == null) throw new NullPointerException();
     this.gson = gson;
+    writer = gson.newBuilder().serializeNulls().create();
   }
 
   @Override
@@ -57,6 +60,29 @@ public class GsonJsonCore implements JsonCore<GsonJsonValue> {
   @Override
   public GsonJsonValue parse(Reader jsonReader) throws IOException {
     return new GsonJsonValue(getInstance().fromJson(jsonReader, JsonElement.class));
+  }
+
+  /**
+   * Writes given {@link JsonValueCore} as a JSON string with the {@link Gson} of this
+   * {@link GsonJsonCore}, so its write settings (e.g. {@link GsonBuilder#setPrettyPrinting()},
+   * {@link GsonBuilder#disableHtmlEscaping()}) apply. Nulls are always written, even if the
+   * {@link Gson} does not {@link GsonBuilder#serializeNulls()}, because dropping them would change
+   * the JSON data. A {@link GsonJsonCore} created without a {@link Gson} returns
+   * {@code jsonValue.toJson()}.
+   * 
+   * @param jsonValue a {@link JsonValueCore} whose source is a {@link JsonElement}
+   * @return a JSON string
+   * @throws IllegalArgumentException if the source of given {@link JsonValueCore} is not a
+   *         {@link JsonElement}
+   */
+  @Override
+  public String toJson(JsonValueCore<?> jsonValue) {
+    if (!(jsonValue.getSource() instanceof JsonElement element)) {
+      throw new IllegalArgumentException(
+          "Source of given JsonValueCore must be a Gson JsonElement");
+    }
+    if (writer == null) return jsonValue.toJson();
+    return writer.toJson(element);
   }
 
 }

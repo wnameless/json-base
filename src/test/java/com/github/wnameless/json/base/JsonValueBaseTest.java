@@ -302,6 +302,17 @@ public class JsonValueBaseTest {
   }
 
   @Test
+  public void testJackson3BinaryNode() {
+    // Jackson 3 trees from valueToTree(byte[]) hold a POJONode; a BinaryNode is built directly
+    byte[] data = "123".getBytes(StandardCharsets.UTF_8);
+    tools.jackson.databind.JsonNode node =
+        tools.jackson.databind.node.JsonNodeFactory.instance.binaryNode(data);
+    Jackson3JsonValue value = new Jackson3JsonValue(node);
+    assertTrue(value.isString());
+    assertEquals(Base64.getEncoder().encodeToString(data), value.asString());
+  }
+
+  @Test
   public void testJackson3ValueToJson() {
     tools.jackson.databind.JsonNode jsonNode =
         new tools.jackson.databind.ObjectMapper().valueToTree(jo);
