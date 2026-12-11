@@ -34,6 +34,12 @@ import org.junit.jupiter.api.Test;
  * {@code USE_BIG_DECIMAL_FOR_FLOATS}; the default Jackson cores are compared only on numbers that a
  * {@code double} holds exactly. org.json does not keep the order of object members, so only the
  * other cores are checked for member order.
+ * <p>
+ * Gson, org.json and Jakarta keep each number as it is written, so they must also return the same
+ * {@link Number} types (see {@link JsonValueUtils#toJavaNumber}). Zero is left out: org.json
+ * parses every negative zero as {@code Double -0.0}, which loses how it was written. The Jackson
+ * cores are left out: they store numbers in their own forms ({@code double}, or {@link BigDecimal}
+ * that Jackson 2 strips of trailing zeros).
  */
 public class JsonCoreDifferentialTest {
 
@@ -52,6 +58,8 @@ public class JsonCoreDifferentialTest {
     EXACT_CORES.put("Jakarta", new JakartaJsonCore());
   }
 
+  private static final List<String> TYPED_CORES = List.of("Gson", "OrgJson", "Jakarta");
+
   private static final Map<String, JsonCore<?>> DEFAULT_JACKSON_CORES = new LinkedHashMap<>();
   static {
     DEFAULT_JACKSON_CORES.put("Jackson3 (default)", new Jackson3JsonCore());
@@ -65,6 +73,13 @@ public class JsonCoreDifferentialTest {
       String json = new JsonTextGenerator(random, true).value(0);
       Object expected = JsonValueUtils.toObject(EXACT_CORES.get("Jackson3").parse(json));
       EXACT_CORES.forEach((name, core) -> checkCore(name, core, json, expected));
+
+      Object expectedTypes = JsonValueUtils.toObject(EXACT_CORES.get("Gson").parse(json));
+      for (String name : TYPED_CORES) {
+        Object actual = JsonValueUtils.toObject(EXACT_CORES.get(name).parse(json));
+        assertTrue(sameTypes(expectedTypes, actual), () -> name + " number types\n  input:    "
+            + json + "\n  expected: " + expectedTypes + "\n  actual:   " + actual);
+      }
     }
   }
 
@@ -128,6 +143,25 @@ public class JsonCoreDifferentialTest {
       return true;
     }
     return expected == null ? actual == null : expected.equals(actual);
+  }
+
+  private static boolean sameTypes(Object expected, Object actual) {
+    if (expected instanceof Number e && actual instanceof Number a) {
+      return new BigDecimal(e.toString()).signum() == 0 || e.getClass() == a.getClass();
+    }
+    if (expected instanceof Map<?, ?> e && actual instanceof Map<?, ?> a) {
+      for (Object key : e.keySet()) {
+        if (!sameTypes(e.get(key), a.get(key))) return false;
+      }
+      return true;
+    }
+    if (expected instanceof List<?> e && actual instanceof List<?> a) {
+      for (int i = 0; i < e.size(); i++) {
+        if (!sameTypes(e.get(i), a.get(i))) return false;
+      }
+      return true;
+    }
+    return true;
   }
 
   /**

@@ -361,11 +361,11 @@ public class JsonValueBaseTest {
     assertEquals(bd, jsonValue.asObject().get("num").asArray().get(4).asNumber());
     assertTrue(jsonValue.asObject().get("bytes").isArray());
     assertTrue(jsonValue.asObject().get("bytes").asArray().get(0).isNumber());
-    assertEquals(bytes[0], jsonValue.asObject().get("bytes").asArray().get(0).asNumber());
+    assertEquals((int) bytes[0], jsonValue.asObject().get("bytes").asArray().get(0).asNumber());
     assertTrue(jsonValue.asObject().get("bytes").asArray().get(1).isNumber());
-    assertEquals(bytes[1], jsonValue.asObject().get("bytes").asArray().get(1).asNumber());
+    assertEquals((int) bytes[1], jsonValue.asObject().get("bytes").asArray().get(1).asNumber());
     assertTrue(jsonValue.asObject().get("bytes").asArray().get(2).isNumber());
-    assertEquals(bytes[2], jsonValue.asObject().get("bytes").asArray().get(2).asNumber());
+    assertEquals((int) bytes[2], jsonValue.asObject().get("bytes").asArray().get(2).asNumber());
     assertTrue(jsonValue.asObject().get("obj").isNull());
     assertTrue(jsonValue.asObject().get("obj").isNull());
     assertSame(null, jsonValue.asObject().get("obj").asNull());

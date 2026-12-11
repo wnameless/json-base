@@ -75,3 +75,4 @@ Version 3.1.1
 Version 3.1.2
 * Add Javadoc to all public constructors and module-info.java
 * Speed up JsonPrinter#minimalPrint and #prettyPrint by checking whitespace without a regex
+* Fix OrgJsonValue#asNumber (and so #toMap / #toList) returning org.json's own Number types, e.g. BigDecimal for 1.5, instead of the types the other implementations return

@@ -158,7 +158,7 @@ public class JsonObjectBaseTest {
 
     assertEquals(str, orgObj.get("str").asString());
     assertEquals(Arrays.asList(i, l, d, bi, bd), orgObj.get("num").asArray().toList());
-    assertEquals(Arrays.asList(bytes[0], bytes[1], bytes[2]),
+    assertEquals(Arrays.asList((int) bytes[0], (int) bytes[1], (int) bytes[2]),
         orgObj.get("bytes").asArray().toList());
     assertEquals(bool, orgObj.get("bool").asBoolean());
     assertEquals(null, orgObj.get("obj").asNull());
@@ -218,7 +218,7 @@ public class JsonObjectBaseTest {
     assertEquals(map, jacksonObj.toMap());
     map.put("bytes", Base64.getEncoder().encodeToString(bytes));
     assertEquals(map, jackson3Obj.toMap());
-    map.put("bytes", Arrays.asList(bytes[0], bytes[1], bytes[2]));
+    map.put("bytes", Arrays.asList((int) bytes[0], (int) bytes[1], (int) bytes[2]));
     assertEquals(map, orgObj.toMap());
   }
 
