@@ -65,3 +65,5 @@ Version 3.1.0
 + GsonJsonCore#toJson writes with its Gson, always serializing nulls
 * Fix OrgJsonValue, OrgJsonObject and OrgJsonArray #hashCode differing between equal objects
 * Fix JacksonJsonValue and Jackson3JsonValue #asNumber, #toMap and #toList throwing on non-finite doubles such as 1e400; they return Double Infinity or NaN now
+* Upgrade tools.jackson.core:jackson-databind to 3.3.0
+* Remove "requires com.fasterxml.jackson.annotation" from module-info.java, which stopped module-path apps without Jackson from starting

@@ -253,7 +253,7 @@ public interface JsonArrayCore<JVC extends JsonValueCore<?>>
 
   void set(int index, JsonSource jsonSource);
 
-  boolean remove(int index);
+  JVC remove(int index);
 
 }
 ```
