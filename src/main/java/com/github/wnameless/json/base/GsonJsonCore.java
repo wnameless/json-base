@@ -41,11 +41,21 @@ public class GsonJsonCore implements JsonCore<GsonJsonValue> {
     return gson == null ? LazyHolder.INSTANCE : gson;
   }
 
+  /**
+   * Creates a {@link GsonJsonCore} with a default {@link Gson}, which serializes nulls.
+   */
   public GsonJsonCore() {
     gson = null;
     writer = null;
   }
 
+  /**
+   * Creates a {@link GsonJsonCore} that parses with given {@link Gson}. {@link #toJson} writes
+   * with a copy of it that always serializes nulls.
+   * 
+   * @param gson a {@link Gson}
+   * @throws NullPointerException if given gson is null
+   */
   public GsonJsonCore(Gson gson) {
     if (gson == null) throw new NullPointerException();
     this.gson = gson;

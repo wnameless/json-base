@@ -33,6 +33,12 @@ public final class GsonJsonArray implements JsonArrayCore<GsonJsonValue> {
 
   private final JsonArray jsonArray;
 
+  /**
+   * Creates a {@link GsonJsonArray} that wraps given Gson {@link JsonArray}.
+   * 
+   * @param jsonArray a Gson {@link JsonArray}
+   * @throws NullPointerException if given jsonArray is null
+   */
   public GsonJsonArray(JsonArray jsonArray) {
     if (jsonArray == null) throw new NullPointerException();
     this.jsonArray = jsonArray;

@@ -33,6 +33,12 @@ public final class JakartaJsonValue implements JsonValueCore<JakartaJsonValue> {
 
   private final JsonValue jsonValue;
 
+  /**
+   * Creates a {@link JakartaJsonValue} that wraps given Jakarta JSON-P {@link JsonValue}.
+   * 
+   * @param jsonValue a Jakarta JSON-P {@link JsonValue}
+   * @throws NullPointerException if given jsonValue is null
+   */
   public JakartaJsonValue(JsonValue jsonValue) {
     if (jsonValue == null) throw new NullPointerException();
     this.jsonValue = jsonValue;

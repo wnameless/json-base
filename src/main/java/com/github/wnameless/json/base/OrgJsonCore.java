@@ -28,6 +28,11 @@ import org.json.JSONTokener;
  */
 public class OrgJsonCore implements JsonCore<OrgJsonValue> {
 
+  /**
+   * Creates an {@link OrgJsonCore}. org.json has no settings to configure.
+   */
+  public OrgJsonCore() {}
+
   @Override
   public OrgJsonValue parse(String json) {
     return new OrgJsonValue(new JSONTokener(json));

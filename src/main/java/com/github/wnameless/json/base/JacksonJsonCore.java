@@ -40,10 +40,20 @@ public class JacksonJsonCore implements JsonCore<JacksonJsonValue> {
     return mapper == null ? LazyHolder.INSTANCE : mapper;
   }
 
+  /**
+   * Creates a {@link JacksonJsonCore} with a default Jackson 2 {@link ObjectMapper}.
+   */
   public JacksonJsonCore() {
     mapper = null;
   }
 
+  /**
+   * Creates a {@link JacksonJsonCore} that parses and writes with given Jackson 2
+   * {@link ObjectMapper}.
+   * 
+   * @param mapper a Jackson 2 {@link ObjectMapper}
+   * @throws NullPointerException if given mapper is null
+   */
   public JacksonJsonCore(ObjectMapper mapper) {
     if (mapper == null) throw new NullPointerException();
     this.mapper = mapper;

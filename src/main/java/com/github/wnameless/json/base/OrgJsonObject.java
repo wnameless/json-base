@@ -33,6 +33,12 @@ public final class OrgJsonObject implements JsonObjectCore<OrgJsonValue> {
 
   private final JSONObject jsonObject;
 
+  /**
+   * Creates a {@link OrgJsonObject} that wraps given org.json {@link JSONObject}.
+   * 
+   * @param jsonObject a org.json {@link JSONObject}
+   * @throws NullPointerException if given jsonObject is null
+   */
   public OrgJsonObject(JSONObject jsonObject) {
     if (jsonObject == null) throw new NullPointerException();
     this.jsonObject = jsonObject;

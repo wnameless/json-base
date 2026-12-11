@@ -35,6 +35,12 @@ public final class GsonJsonObject implements JsonObjectCore<GsonJsonValue> {
 
   private final JsonObject jsonObject;
 
+  /**
+   * Creates a {@link GsonJsonObject} that wraps given Gson {@link JsonObject}.
+   * 
+   * @param jsonObject a Gson {@link JsonObject}
+   * @throws NullPointerException if given jsonObject is null
+   */
   public GsonJsonObject(JsonObject jsonObject) {
     if (jsonObject == null) throw new NullPointerException();
     this.jsonObject = jsonObject;

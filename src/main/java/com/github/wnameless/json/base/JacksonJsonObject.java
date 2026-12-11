@@ -35,6 +35,12 @@ public final class JacksonJsonObject implements JsonObjectCore<JacksonJsonValue>
 
   private final ObjectNode jsonObject;
 
+  /**
+   * Creates a {@link JacksonJsonObject} that wraps given Jackson 2 {@link ObjectNode}.
+   * 
+   * @param jsonObject a Jackson 2 {@link ObjectNode}
+   * @throws NullPointerException if given jsonObject is null
+   */
   public JacksonJsonObject(ObjectNode jsonObject) {
     if (jsonObject == null) throw new NullPointerException();
     this.jsonObject = jsonObject;

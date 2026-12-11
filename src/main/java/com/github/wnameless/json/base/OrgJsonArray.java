@@ -31,6 +31,12 @@ public final class OrgJsonArray implements JsonArrayCore<OrgJsonValue> {
 
   private final JSONArray jsonArray;
 
+  /**
+   * Creates a {@link OrgJsonArray} that wraps given org.json {@link JSONArray}.
+   * 
+   * @param jsonArray a org.json {@link JSONArray}
+   * @throws NullPointerException if given jsonArray is null
+   */
   public OrgJsonArray(JSONArray jsonArray) {
     if (jsonArray == null) throw new NullPointerException();
     this.jsonArray = jsonArray;

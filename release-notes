@@ -71,3 +71,6 @@ Version 3.1.0
 Version 3.1.1
 * Fix JsonPrinter#prettyPrint putting members of a JSON object in an array, or elements after a nested array, on the wrong line
 * JsonPrinter#prettyPrint writes empty JSON objects and arrays as "{ }" and "[ ]", as Jackson does
+
+Version 3.1.2
+* Add Javadoc to all public constructors and module-info.java

@@ -36,6 +36,12 @@ public final class JakartaJsonObject implements JsonObjectCore<JakartaJsonValue>
 
   private JsonObject jsonObject;
 
+  /**
+   * Creates a {@link JakartaJsonObject} that wraps given Jakarta JSON-P {@link JsonObject}.
+   * 
+   * @param jsonObject a Jakarta JSON-P {@link JsonObject}
+   * @throws NullPointerException if given jsonObject is null
+   */
   public JakartaJsonObject(JsonObject jsonObject) {
     if (jsonObject == null) throw new NullPointerException();
     this.jsonObject = jsonObject;

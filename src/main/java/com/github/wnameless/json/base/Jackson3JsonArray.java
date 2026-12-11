@@ -33,6 +33,12 @@ public final class Jackson3JsonArray implements JsonArrayCore<Jackson3JsonValue>
 
   private final ArrayNode jsonArray;
 
+  /**
+   * Creates a {@link Jackson3JsonArray} that wraps given Jackson 3 {@link ArrayNode}.
+   * 
+   * @param jsonArray a Jackson 3 {@link ArrayNode}
+   * @throws NullPointerException if given jsonArray is null
+   */
   public Jackson3JsonArray(ArrayNode jsonArray) {
     if (jsonArray == null) throw new NullPointerException();
     this.jsonArray = jsonArray;

@@ -33,6 +33,12 @@ public final class JacksonJsonValue implements JsonValueCore<JacksonJsonValue> {
 
   private final JsonNode jsonValue;
 
+  /**
+   * Creates a {@link JacksonJsonValue} that wraps given Jackson 2 {@link JsonNode}.
+   * 
+   * @param jsonValue a Jackson 2 {@link JsonNode}
+   * @throws NullPointerException if given jsonValue is null
+   */
   public JacksonJsonValue(JsonNode jsonValue) {
     if (jsonValue == null) throw new NullPointerException();
     this.jsonValue = jsonValue;

@@ -35,6 +35,14 @@ public final class OrgJsonValue implements JsonValueCore<OrgJsonValue> {
 
   private final Object jsonValue;
 
+  /**
+   * Creates an {@link OrgJsonValue} that wraps given org.json value.
+   * 
+   * @param jsonValue a {@link Boolean}, {@link String}, {@link Number}, {@link JSONArray},
+   *          {@link JSONObject} or {@link JSONObject#NULL}
+   * @throws NullPointerException if given jsonValue is null
+   * @throws IllegalArgumentException if given jsonValue is not one of the types above
+   */
   public OrgJsonValue(Object jsonValue) {
     if (jsonValue == null) throw new NullPointerException();
     if (!(jsonValue instanceof Boolean || jsonValue instanceof String || jsonValue instanceof Number
@@ -45,6 +53,12 @@ public final class OrgJsonValue implements JsonValueCore<OrgJsonValue> {
     this.jsonValue = jsonValue;
   }
 
+  /**
+   * Creates an {@link OrgJsonValue} from the next value of given {@link JSONTokener}.
+   * 
+   * @param jsonTokener a {@link JSONTokener}
+   * @throws NullPointerException if given jsonTokener is null
+   */
   public OrgJsonValue(JSONTokener jsonTokener) {
     if (jsonTokener == null) throw new NullPointerException();
     jsonValue = jsonTokener.nextValue();

@@ -31,6 +31,12 @@ public final class GsonJsonValue implements JsonValueCore<GsonJsonValue> {
 
   private final JsonElement jsonValue;
 
+  /**
+   * Creates a {@link GsonJsonValue} that wraps given Gson {@link JsonElement}.
+   * 
+   * @param jsonValue a Gson {@link JsonElement}
+   * @throws NullPointerException if given jsonValue is null
+   */
   public GsonJsonValue(JsonElement jsonValue) {
     if (jsonValue == null) throw new NullPointerException();
     this.jsonValue = jsonValue;

@@ -40,10 +40,19 @@ public class JakartaJsonCore implements JsonCore<JakartaJsonValue> {
 
   private final JsonReaderFactory factory;
 
+  /**
+   * Creates a {@link JakartaJsonCore} that reads with {@link Json#createReader}.
+   */
   public JakartaJsonCore() {
     factory = null;
   }
 
+  /**
+   * Creates a {@link JakartaJsonCore} that reads with given {@link JsonReaderFactory}.
+   * 
+   * @param factory a {@link JsonReaderFactory}
+   * @throws NullPointerException if given factory is null
+   */
   public JakartaJsonCore(JsonReaderFactory factory) {
     if (factory == null) throw new NullPointerException();
     this.factory = factory;

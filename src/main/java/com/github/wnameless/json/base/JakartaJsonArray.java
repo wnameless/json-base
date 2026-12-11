@@ -34,6 +34,12 @@ public final class JakartaJsonArray implements JsonArrayCore<JakartaJsonValue> {
 
   private JsonArray jsonArray;
 
+  /**
+   * Creates a {@link JakartaJsonArray} that wraps given Jakarta JSON-P {@link JsonArray}.
+   * 
+   * @param jsonArray a Jakarta JSON-P {@link JsonArray}
+   * @throws NullPointerException if given jsonArray is null
+   */
   public JakartaJsonArray(JsonArray jsonArray) {
     if (jsonArray == null) throw new NullPointerException();
     this.jsonArray = jsonArray;
