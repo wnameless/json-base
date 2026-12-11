@@ -74,3 +74,4 @@ Version 3.1.1
 
 Version 3.1.2
 * Add Javadoc to all public constructors and module-info.java
+* Speed up JsonPrinter#minimalPrint and #prettyPrint by checking whitespace without a regex

@@ -54,6 +54,16 @@ public class JsonPrinterTest {
   }
 
   @Test
+  public void testWhitespaceSameAsRegex() {
+    for (int c = Character.MIN_VALUE; c <= Character.MAX_VALUE; c++) {
+      String json = String.valueOf((char) c);
+      boolean whitespace = json.matches("\\s");
+      assertEquals(whitespace ? "" : json, JsonPrinter.minimalPrint(json));
+      assertEquals(json, JsonPrinter.minimalPrint("\"" + json + "\"").substring(1, 2));
+    }
+  }
+
+  @Test
   public void testPrettyPrint() throws IOException {
     URL url = Resources.getResource("minimal.json");
     String minimalJson = Resources.toString(url, StandardCharsets.UTF_8);

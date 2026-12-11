@@ -199,8 +199,12 @@ public final class JsonPrinter {
     return -1;
   }
 
+  // Same characters as the regex \s: JSON whitespace plus vertical tab and form feed
   private static boolean isWhitespace(char jsonChar) {
-    return Character.toString(jsonChar).matches("\\s");
+    return switch (jsonChar) {
+      case ' ', '\t', '\n', '\u000B', '\f', '\r' -> true;
+      default -> false;
+    };
   }
 
   private static void appendNewLine(StringBuilder stringBuilder, int indentLevel,
