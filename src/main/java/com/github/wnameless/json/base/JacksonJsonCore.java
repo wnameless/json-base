@@ -51,7 +51,7 @@ public class JacksonJsonCore implements JsonCore<JacksonJsonValue> {
   @Override
   public JacksonJsonValue parse(String json) {
     try {
-      return new JacksonJsonValue(getInstance().readTree(json));
+      return new JacksonJsonValue(getInstance().readTree(json), mapper);
     } catch (JsonProcessingException e) {
       throw new RuntimeException(e);
     }
@@ -59,7 +59,7 @@ public class JacksonJsonCore implements JsonCore<JacksonJsonValue> {
 
   @Override
   public JacksonJsonValue parse(Reader jsonReader) throws IOException {
-    return new JacksonJsonValue(getInstance().readTree(jsonReader));
+    return new JacksonJsonValue(getInstance().readTree(jsonReader), mapper);
   }
 
 }

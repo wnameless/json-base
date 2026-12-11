@@ -21,6 +21,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.Base64;
 import java.util.Objects;
 import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.node.ArrayNode;
 import tools.jackson.databind.node.ObjectNode;
 
@@ -34,10 +35,35 @@ import tools.jackson.databind.node.ObjectNode;
 public final class Jackson3JsonValue implements JsonValueCore<Jackson3JsonValue> {
 
   private final JsonNode jsonValue;
+  private final ObjectMapper mapper;
 
+  /**
+   * Creates a {@link Jackson3JsonValue} which writes JSON by {@link JsonNode#toString()}.
+   * 
+   * @param jsonValue a {@link JsonNode}
+   */
   public Jackson3JsonValue(JsonNode jsonValue) {
+    this(jsonValue, null);
+  }
+
+  /**
+   * Creates a {@link Jackson3JsonValue} which writes JSON by given {@link ObjectMapper}. All values
+   * derived from it (by {@link #asObject()}, {@link #asArray()}, etc.) use the same
+   * {@link ObjectMapper}.
+   * 
+   * @param jsonValue a {@link JsonNode}
+   * @param mapper an {@link ObjectMapper} used by {@link #toJson()} and {@link #toString()}, or
+   *        null to use {@link JsonNode#toString()}
+   */
+  public Jackson3JsonValue(JsonNode jsonValue, ObjectMapper mapper) {
     if (jsonValue == null) throw new NullPointerException();
     this.jsonValue = jsonValue;
+    this.mapper = mapper;
+  }
+
+  static String write(JsonNode node, ObjectMapper mapper) {
+    if (mapper == null) return node.toString();
+    return mapper.writeValueAsString(node);
   }
 
   @Override
@@ -72,12 +98,12 @@ public final class Jackson3JsonValue implements JsonValueCore<Jackson3JsonValue>
 
   @Override
   public Jackson3JsonObject asObject() {
-    return new Jackson3JsonObject((ObjectNode) jsonValue);
+    return new Jackson3JsonObject((ObjectNode) jsonValue, mapper);
   }
 
   @Override
   public Jackson3JsonArray asArray() {
-    return new Jackson3JsonArray((ArrayNode) jsonValue);
+    return new Jackson3JsonArray((ArrayNode) jsonValue, mapper);
   }
 
   @Override
@@ -124,6 +150,23 @@ public final class Jackson3JsonValue implements JsonValueCore<Jackson3JsonValue>
     return jsonValue.decimalValue();
   }
 
+  /**
+   * {@inheritDoc}<br>
+   * <br>
+   * A non-finite double or float (e.g. {@code 1e400}, which Jackson parses as Infinity by default)
+   * is returned as {@link Double#POSITIVE_INFINITY}, {@link Double#NEGATIVE_INFINITY} or
+   * {@link Double#NaN}, because it cannot be converted to {@link BigDecimal}. Parse floats with
+   * {@code DeserializationFeature.USE_BIG_DECIMAL_FOR_FLOATS} to keep such numbers exact.
+   */
+  @Override
+  public Number asNumber() {
+    if ((jsonValue.isDouble() || jsonValue.isFloat())
+        && !Double.isFinite(jsonValue.doubleValue())) {
+      return jsonValue.doubleValue();
+    }
+    return JsonValueUtils.toJavaNumber(asBigDecimal());
+  }
+
   @Override
   public int hashCode() {
     return jsonValue.hashCode();
@@ -137,7 +180,7 @@ public final class Jackson3JsonValue implements JsonValueCore<Jackson3JsonValue>
 
   @Override
   public String toString() {
-    return jsonValue.toString();
+    return write(jsonValue, mapper);
   }
 
   @Override

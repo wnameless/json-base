@@ -49,12 +49,12 @@ public class Jackson3JsonCore implements JsonCore<Jackson3JsonValue> {
 
   @Override
   public Jackson3JsonValue parse(String json) {
-    return new Jackson3JsonValue(getInstance().readTree(json));
+    return new Jackson3JsonValue(getInstance().readTree(json), mapper);
   }
 
   @Override
   public Jackson3JsonValue parse(Reader jsonReader) throws IOException {
-    return new Jackson3JsonValue(getInstance().readTree(jsonReader));
+    return new Jackson3JsonValue(getInstance().readTree(jsonReader), mapper);
   }
 
 }

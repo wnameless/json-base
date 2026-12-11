@@ -22,6 +22,7 @@ import java.util.Iterator;
 import java.util.Map.Entry;
 import java.util.Objects;
 import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
 /**
@@ -34,10 +35,29 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 public final class JacksonJsonObject implements JsonObjectCore<JacksonJsonValue> {
 
   private final ObjectNode jsonObject;
+  private final ObjectMapper mapper;
 
+  /**
+   * Creates a {@link JacksonJsonObject} which writes JSON by {@link ObjectNode#toString()}.
+   * 
+   * @param jsonObject an {@link ObjectNode}
+   */
   public JacksonJsonObject(ObjectNode jsonObject) {
+    this(jsonObject, null);
+  }
+
+  /**
+   * Creates a {@link JacksonJsonObject} which writes JSON by given {@link ObjectMapper}. All values
+   * derived from it use the same {@link ObjectMapper}.
+   * 
+   * @param jsonObject an {@link ObjectNode}
+   * @param mapper an {@link ObjectMapper} used by {@link #toJson()} and {@link #toString()}, or
+   *        null to use {@link ObjectNode#toString()}
+   */
+  public JacksonJsonObject(ObjectNode jsonObject, ObjectMapper mapper) {
     if (jsonObject == null) throw new NullPointerException();
     this.jsonObject = jsonObject;
+    this.mapper = mapper;
   }
 
   @Override
@@ -58,7 +78,7 @@ public final class JacksonJsonObject implements JsonObjectCore<JacksonJsonValue>
   @Override
   public JacksonJsonValue get(String name) {
     JsonNode node = jsonObject.get(name);
-    return node == null ? null : new JacksonJsonValue(node);
+    return node == null ? null : new JacksonJsonValue(node, mapper);
   }
 
   @Override
@@ -75,7 +95,7 @@ public final class JacksonJsonObject implements JsonObjectCore<JacksonJsonValue>
   public Iterator<Entry<String, JacksonJsonValue>> iterator() {
     return new TransformIterator<Entry<String, JsonNode>, Entry<String, JacksonJsonValue>>(
         jsonObject.properties().iterator(), member -> new SimpleImmutableEntry<>(member.getKey(),
-            new JacksonJsonValue(member.getValue())));
+            new JacksonJsonValue(member.getValue(), mapper)));
   }
 
   @Override
@@ -155,7 +175,7 @@ public final class JacksonJsonObject implements JsonObjectCore<JacksonJsonValue>
 
   @Override
   public JacksonJsonValue asValue() {
-    return new JacksonJsonValue(jsonObject);
+    return new JacksonJsonValue(jsonObject, mapper);
   }
 
   @Override
@@ -181,7 +201,7 @@ public final class JacksonJsonObject implements JsonObjectCore<JacksonJsonValue>
 
   @Override
   public String toString() {
-    return jsonObject.toString();
+    return JacksonJsonValue.write(jsonObject, mapper);
   }
 
 }

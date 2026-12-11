@@ -58,3 +58,8 @@ Version 3.0.0
 * Java 17 required
 + Support Jackson 3
 + Add Jackson3JsonCore, Jackson3JsonValue, Jackson3JsonObject, Jackson3JsonArray
+
+Version 3.1.0
++ Add constructors taking an ObjectMapper to JacksonJsonValue/Object/Array and Jackson3JsonValue/Object/Array
+* Fix JacksonJsonCore and Jackson3JsonCore ignoring the given ObjectMapper in #toJson and #toString
+* Fix JacksonJsonValue and Jackson3JsonValue #asNumber, #toMap and #toList throwing on non-finite doubles such as 1e400; they return Double Infinity or NaN now
