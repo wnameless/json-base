@@ -15,6 +15,9 @@
  */
 package com.github.wnameless.json.base;
 
+import java.util.ArrayDeque;
+import java.util.Deque;
+
 /**
  * 
  * {@link JsonPrinter} reprints any JSON input into minimal or pretty form. It only uses Java native
@@ -49,7 +52,7 @@ public final class JsonPrinter {
             break;
           }
         default:
-          if (inQuote || !Character.toString(jsonChar).matches("\\s")) {
+          if (inQuote || !isWhitespace(jsonChar)) {
             minimalPrintBuilder.append(jsonChar);
           }
       }
@@ -89,8 +92,11 @@ public final class JsonPrinter {
     int backslashCount = 0;
     int indentLevel = 0;
     boolean inQuote = false;
-    boolean inBracket = false;
-    for (char jsonChar : json.toCharArray()) {
+    // One entry per open JSON object (false) or array (true), innermost first
+    Deque<Boolean> inArrays = new ArrayDeque<>();
+    char[] jsonChars = json.toCharArray();
+    for (int i = 0; i < jsonChars.length; i++) {
+      char jsonChar = jsonChars[i];
       switch (jsonChar) {
         case '"':
           if (lookback != '\\' || backslashCount % 2 == 0) {
@@ -101,12 +107,24 @@ public final class JsonPrinter {
         case '{':
           prettyPrintBuilder.append(jsonChar);
           if (!inQuote) {
+            if (jsonChar == '{') {
+              int end = indexOfEmptyEnd(jsonChars, i, '}');
+              if (end >= 0) {
+                // An empty JSON object is written as "{ }"
+                prettyPrintBuilder.append(" }");
+                i = end;
+                jsonChar = '}';
+                break;
+              }
+            }
+            inArrays.push(false);
             indentLevel++;
             appendNewLine(prettyPrintBuilder, indentLevel, indentStr);
           }
           break;
         case '}':
           if (!inQuote) {
+            inArrays.poll();
             indentLevel--;
             appendNewLine(prettyPrintBuilder, indentLevel, indentStr);
           }
@@ -115,13 +133,21 @@ public final class JsonPrinter {
         case '[':
           prettyPrintBuilder.append(jsonChar);
           if (!inQuote) {
-            inBracket = true;
+            int end = indexOfEmptyEnd(jsonChars, i, ']');
+            if (end >= 0) {
+              // An empty JSON array is written as "[ ]"
+              prettyPrintBuilder.append(" ]");
+              i = end;
+              jsonChar = ']';
+              break;
+            }
+            inArrays.push(true);
             prettyPrintBuilder.append(' ');
           }
           break;
         case ']':
           if (!inQuote) {
-            inBracket = false;
+            inArrays.poll();
             prettyPrintBuilder.append(' ');
           }
           prettyPrintBuilder.append(jsonChar);
@@ -129,7 +155,7 @@ public final class JsonPrinter {
         case ',':
           prettyPrintBuilder.append(jsonChar);
           if (!inQuote) {
-            if (inBracket) {
+            if (Boolean.TRUE.equals(inArrays.peek())) {
               prettyPrintBuilder.append(' ');
             } else {
               appendNewLine(prettyPrintBuilder, indentLevel, indentStr);
@@ -146,7 +172,7 @@ public final class JsonPrinter {
           }
           break;
         default:
-          if (inQuote || !Character.toString(jsonChar).matches("\\s")) {
+          if (inQuote || !isWhitespace(jsonChar)) {
             prettyPrintBuilder.append(jsonChar);
           }
       }
@@ -159,6 +185,22 @@ public final class JsonPrinter {
     }
 
     return prettyPrintBuilder.toString();
+  }
+
+  /**
+   * Returns the index of given end character if only whitespace lies between it and the start
+   * index, -1 otherwise.
+   */
+  private static int indexOfEmptyEnd(char[] jsonChars, int start, char end) {
+    for (int i = start + 1; i < jsonChars.length; i++) {
+      if (jsonChars[i] == end) return i;
+      if (!isWhitespace(jsonChars[i])) return -1;
+    }
+    return -1;
+  }
+
+  private static boolean isWhitespace(char jsonChar) {
+    return Character.toString(jsonChar).matches("\\s");
   }
 
   private static void appendNewLine(StringBuilder stringBuilder, int indentLevel,
