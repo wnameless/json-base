@@ -29,7 +29,13 @@ import java.io.Reader;
 public interface JsonCore<JVC extends JsonValueCore<JVC>> {
 
   /**
-   * Creates a {@link JsonValueCore} by given JSON string.
+   * Creates a {@link JsonValueCore} by given JSON string.<br>
+   * <br>
+   * What happens to input that is not a JSON text, such as an empty string, content after the value
+   * or lenient syntax, is up to the JSON library: it may throw or accept it. For an empty input,
+   * Jackson returns a MissingNode, whose {@code isXxx()} methods all return false, so
+   * {@link JsonValueUtils#toObject(JsonValueBase)}, {@code toMap()} and {@link JsonPrinter} throw
+   * {@link IllegalStateException} when they read it.
    * 
    * @param json any JSON string
    * @return a {@link JsonValueCore}
@@ -37,7 +43,8 @@ public interface JsonCore<JVC extends JsonValueCore<JVC>> {
   JsonValueCore<JVC> parse(String json);
 
   /**
-   * Creates a {@link JsonValueCore} by given JSON string reader.
+   * Creates a {@link JsonValueCore} by given JSON string reader. Input that is not a JSON text is
+   * handled by the JSON library, as in {@link #parse(String)}.
    * 
    * @param jsonReader any JSON string reader
    * @return a {@link JsonValueCore}

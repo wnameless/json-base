@@ -199,9 +199,11 @@ public class JsonValueUtilsTest {
 
   @Test
   public void testToJavaNumberDoesNotExpandHugeExponents() {
-    BigDecimal limit = new BigDecimal("1e100000");
-    assertEquals(BigInteger.TEN.pow(100000), JsonValueUtils.toJavaNumber(limit));
-    for (String text : new String[] {"1e100001", "-25e100001", "1e1000000000", "0e100001"}) {
+    BigDecimal limit = new BigDecimal("1e1000");
+    assertEquals(BigInteger.TEN.pow(1000), JsonValueUtils.toJavaNumber(limit));
+    assertEquals(BigInteger.valueOf(-25).multiply(BigInteger.TEN.pow(1000)),
+        JsonValueUtils.toJavaNumber(new BigDecimal("-25e1000")));
+    for (String text : new String[] {"1e1001", "-25e1001", "1e1000000000", "0e1001"}) {
       BigDecimal bd = new BigDecimal(text);
       assertSame(bd, JsonValueUtils.toJavaNumber(bd), text);
     }

@@ -92,4 +92,4 @@ Version 3.2.0
 * Make OrgJsonArray#set throw IndexOutOfBoundsException beyond the end of the array instead of padding it with nulls
 * Fix OrgJsonValue#asBigInteger failing on integral numbers such as 1e2 or 100.0; a fraction is now truncated, as in asInt / asLong
 * Make JsonArrayBase#get and JsonArrayCore#set / #remove throw IndexOutOfBoundsException for an index out of range on every implementation (Jackson threw NullPointerException, org.json JSONException or NullPointerException)
-* Make JsonValueUtils#toJavaNumber (and so asNumber / toMap / toList) return an integer whose exponent adds more than 100,000 zeros, such as 1e100001, as BigDecimal instead of expanding it into a BigInteger, which took over 20 seconds for {"a":1e100000000}
+* Make JsonValueUtils#toJavaNumber (and so asNumber / toMap / toList) return an integer whose exponent adds more than 1,000 zeros, such as 1e1001, as BigDecimal instead of expanding it into a BigInteger, which took over 20 seconds for {"a":1e100000000}
