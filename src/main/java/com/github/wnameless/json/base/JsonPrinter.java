@@ -35,13 +35,15 @@ public final class JsonPrinter {
   private JsonPrinter() {}
 
   /**
-   * Returns a minimal print JSON of any JSON input.
+   * Returns a minimal print JSON of any JSON input. Only whitespace changes: strings and numbers are
+   * copied as they are. {@link #minimalPrint(JsonValueBase)} prints from a tree instead, and may
+   * write them differently.
    * 
    * @param json any JSON
    * @return a minimal print JSON
    */
   public static String minimalPrint(String json) {
-    if (json == null) new NullPointerException();
+    if (json == null) throw new NullPointerException();
     StringBuilder minimalPrintBuilder = new StringBuilder();
 
     int lookback = -1;
@@ -75,7 +77,10 @@ public final class JsonPrinter {
    * Prints given {@link JsonValueBase} as minimal JSON, reading it only through the
    * {@link JsonValueBase}, {@link JsonObjectBase} and {@link JsonArrayBase} interfaces. Unlike
    * {@link Jsonable#toJson()} and {@link JsonCore#toJson(JsonValueCore)}, it needs no JSON library,
-   * so it works on any implementation, and every implementation is printed by the same rules:
+   * so it works on any implementation, and every implementation is printed by the same rules.
+   * Unlike {@link #minimalPrint(String)}, which copies strings and numbers as they are, it writes
+   * them by these rules, so {@code minimalPrint(value)} and {@code minimalPrint(value.toJson())}
+   * can differ (e.g. {@code 1E+2} and {@code 1e2}):
    * <ul>
    * <li>Object members are printed in the order of {@link JsonObjectBase#iterator()}, null members
    * included.</li>
@@ -192,7 +197,7 @@ public final class JsonPrinter {
    * @return a pretty print JSON
    */
   public static String prettyPrint(String json, String indentStr) {
-    if (json == null) new NullPointerException();
+    if (json == null) throw new NullPointerException();
     StringBuilder prettyPrintBuilder = new StringBuilder();
 
     int lookback = -1;

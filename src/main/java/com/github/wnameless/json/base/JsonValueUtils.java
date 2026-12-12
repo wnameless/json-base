@@ -115,7 +115,11 @@ public final class JsonValueUtils {
   /**
    * Returns an unmodifiable view of given {@link JsonValueBase}: nothing can be changed through the
    * view or through any value it hands out, but changes made through the given value show in it.
-   * See {@link UnmodifiableJsonValue}.
+   * See {@link UnmodifiableJsonValue}.<br>
+   * <br>
+   * The view wraps {@link JsonValueBase#asValue()} of the given value, so a view of an object or
+   * array compares as the value wrapper of it: the implementations' value and object (or array)
+   * wrappers of one JSON object are not equal, and neither are their views.
    * 
    * @param jsonValue a {@link JsonValueBase}
    * @return an {@link UnmodifiableJsonValue}, or the given value if it is one already
@@ -123,8 +127,9 @@ public final class JsonValueUtils {
    */
   public static UnmodifiableJsonValue unmodifiableValue(JsonValueBase<?> jsonValue) {
     if (jsonValue instanceof UnmodifiableJsonValue view) return view;
-    return new UnmodifiableJsonValue(
-        (JsonValueBase<?>) unwrapUnmodifiable(Objects.requireNonNull(jsonValue)));
+    JsonValueBase<?> value =
+        (JsonValueBase<?>) unwrapUnmodifiable(Objects.requireNonNull(jsonValue));
+    return new UnmodifiableJsonValue(value.asValue());
   }
 
   /**

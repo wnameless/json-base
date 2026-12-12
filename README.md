@@ -136,12 +136,12 @@ System.out.println(JsonPrinter.prettyPrint(obj.toJson()));
 //   "def" : [ 4.56, true ]
 // }
 
-// Since 3.3.0, it also prints any JsonValueBase from the tree itself, with no JSON library:
+// Since 3.2.0, it also prints any JsonValueBase from the tree itself, with no JSON library:
 // the same output on every implementation, including your own JsonValueBase implementations
 System.out.println(JsonPrinter.minimalPrint(obj));
 // {"abc":123,"def":[4.56,true]}
 ```
-`JsonPrinter#minimalPrint(JsonValueBase)` and `#prettyPrint(JsonValueBase)` read a value only through the JsonValueBase interfaces. Strings are escaped as JSON requires, numbers are printed as `asBigDecimal().toString()` so the value and scale stay exact (`1e2` is printed as `1E+2`), and a non-finite number (e.g. `1e400` read by Jackson by default) is printed as the string `"Infinity"`, `"-Infinity"` or `"NaN"`, as Jackson and json-flattener write it. Write settings of a JSON library (e.g. Gson HTML escaping) do not apply: use `JsonCore#toJson` for those.
+`JsonPrinter#minimalPrint(JsonValueBase)` and `#prettyPrint(JsonValueBase)` read a value only through the JsonValueBase interfaces. Strings are escaped as JSON requires, numbers are printed as `asBigDecimal().toString()` so the value and scale stay exact (`1e2` is printed as `1E+2`), and a non-finite number (e.g. `1e400` read by Jackson by default) is printed as the string `"Infinity"`, `"-Infinity"` or `"NaN"`, as Jackson and json-flattener write it. Write settings of a JSON library (e.g. Gson HTML escaping) do not apply: use `JsonCore#toJson` for those. Unlike `JsonPrinter#minimalPrint(String)` / `#prettyPrint(String)`, which only change whitespace and copy strings and numbers as they are, these write them by the rules above, so `JsonPrinter.minimalPrint(value)` and `JsonPrinter.minimalPrint(value.toJson())` can differ (e.g. `1E+2` and `1e2`).
 
 ## Important
 Although this library provides wrappers for Jackson 2 and 3, Gson, org.json and Jakarta, you still need to include the JSON implementation library which you are using in your dependencies.
@@ -149,10 +149,10 @@ Although this library provides wrappers for Jackson 2 and 3, Gson, org.json and 
 ## JSON data common interfaces
 If user wants to implement zir own JSON data wrappers, here are some interfaces to work with.
 
-For immutable JSON data: JsonValueBase, JsonArrayBase, JsonObjectBase <br>
+For read-only access to JSON data: JsonValueBase, JsonArrayBase, JsonObjectBase <br>
 For mutable JSON data: JsonCore, JsonValueCore, JsonArrayCore, JsonObjectCore
 
-An implementation with no JSON library behind it can implement `toJson()` as `return JsonPrinter.minimalPrint(this);` (since 3.3.0). An implementation that wraps a JSON library should write with that library instead.
+An implementation with no JSON library behind it can implement `toJson()` as `return JsonPrinter.minimalPrint(this);` (since 3.2.0). An implementation that wraps a JSON library should write with that library instead.
 
 Changes made through nested wrappers show in their parents on every implementation. The wrappers handed out by `asObject()`, `asArray()`, `asValue()`, `get` and iteration share the data they wrap, and a value set into or added to an object or array is held by it, not copied:
 ```java
@@ -166,7 +166,7 @@ Jakarta values are immutable, so the Jakarta wrappers share changeable nodes ins
 - Reading can update the nodes, but safely: several threads may read one tree of Jakarta wrappers at once, as long as none of them changes it.
 
 ### Unmodifiable views
-JsonValueBase, JsonObjectBase and JsonArrayBase have no methods that change data, but the values every implementation hands out are JsonValueCore wrappers, which can be cast back or changed through their children. To hand a value to code that must not change it, wrap it in an unmodifiable view (since 3.3.0):
+JsonValueBase, JsonObjectBase and JsonArrayBase have no methods that change data, but the values every implementation hands out are JsonValueCore wrappers, which can be cast back or changed through their children. To hand a value to code that must not change it, wrap it in an unmodifiable view (since 3.2.0):
 ```java
 JsonValueCore<?> value = jsonCore.parse("{\"a\":{\"b\":1}}");
 UnmodifiableJsonValue view = JsonValueUtils.unmodifiableValue(value);
@@ -177,6 +177,8 @@ UnmodifiableJsonObject a = view.asObject().get("a").asObject(); // children are 
 - A view is equal to whatever the wrapped value is equal to, in both directions, with the same hashCode. As between the implementations themselves, only values of the same JSON library can be equal.
 - `toJson()` writes as the wrapped value does. `JsonCore#toJson(JsonValueBase)` writes a view with the settings of the core (Jackson ObjectMapper, Gson), as it does the wrapped value. `JsonPrinter#minimalPrint(JsonValueBase)` prints it with no JSON library.
 - Reading a view from several threads at once is safe whenever reading the wrapped value is.
+- A view is no JsonSource, so it cannot be set into or added to a JsonObjectCore or JsonArrayCore. To put its data into a tree, parse it: `jsonCore.parse(view.toJson())`.
+- `JsonValueUtils.unmodifiableValue` wraps `asValue()` of the given value, so a value view of an object compares as the value wrapper of it: as the value and object wrappers of one JSON object are not equal, neither are their views.
 ### JsonCore
 ```java
 public interface JsonCore<JVC extends JsonValueCore<?>> {

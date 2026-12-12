@@ -59,6 +59,23 @@ public class JsonEqualityTest {
             unmodifiableArray(v1.asObject().get("a").asArray()),
             unmodifiableValue(v1Copy).asObject().get("a").asArray())
         .addEqualityGroup(unmodifiableArray(v2.asObject().get("a").asArray())).testEquals();
+
+    // As the value and object (or array) wrappers of one JSON object are not equal, neither are
+    // their views, however the views were made
+    new EqualsTester()
+        .addEqualityGroup(v1, unmodifiableValue(v1), unmodifiableValue(v1.asObject()),
+            unmodifiableValue(unmodifiableObject(v1.asObject())),
+            unmodifiableObject(v1.asObject()).asValue())
+        .addEqualityGroup(v1.asObject(), unmodifiableObject(v1.asObject()),
+            unmodifiableValue(v1).asObject())
+        .testEquals();
+    JsonValueCore<?> a1 = v1.asObject().get("a");
+    new EqualsTester()
+        .addEqualityGroup(a1, unmodifiableValue(a1), unmodifiableValue(a1.asArray()),
+            unmodifiableArray(a1.asArray()).asValue())
+        .addEqualityGroup(a1.asArray(), unmodifiableArray(a1.asArray()),
+            unmodifiableValue(a1).asArray())
+        .testEquals();
   }
 
   @Test

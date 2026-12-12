@@ -50,13 +50,16 @@ public class UnmodifiableJsonTest {
 
   /**
    * Returns an implementation of given interface, from outside this library, that delegates to
-   * given target except for the methods named in overrides.
+   * given target except for asValue, which returns the implementation itself, and the methods
+   * named in overrides.
    */
   @SuppressWarnings("unchecked")
   static <T> T foreign(Class<T> type, Object target, Map<String, Object> overrides) {
     return (T) Proxy.newProxyInstance(type.getClassLoader(), new Class<?>[] {type},
         (proxy, method, args) -> {
           if (overrides.containsKey(method.getName())) return overrides.get(method.getName());
+          // A value is its own value wrapper, as in the implementations of this library
+          if (method.getName().equals("asValue")) return proxy;
           try {
             return method.invoke(target, args);
           } catch (InvocationTargetException e) {
@@ -226,9 +229,11 @@ public class UnmodifiableJsonTest {
     assertSame(objectView, unmodifiableObject(objectView));
     assertSame(arrayView, unmodifiableArray(arrayView));
 
-    // A value view of an object or array view wraps the object or array itself
-    assertSame(objectView.jsonObject, unmodifiableValue(objectView).jsonValue);
-    assertSame(arrayView.jsonArray, unmodifiableValue(arrayView).jsonValue);
+    // A value view of an object or array view wraps the value wrapper of it, not a view
+    assertEquals(value, unmodifiableValue(objectView).jsonValue);
+    assertFalse(isView(unmodifiableValue(objectView).jsonValue));
+    assertEquals(arrayView.jsonArray.asValue(), unmodifiableValue(arrayView).jsonValue);
+    assertFalse(isView(unmodifiableValue(arrayView).jsonValue));
   }
 
   @Test
