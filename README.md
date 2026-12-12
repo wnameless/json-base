@@ -50,15 +50,15 @@ countTags(new OrgJsonValue(new JSONObject(text)));                   // an org.j
 ```
 Java 17 or later is required. json-base is a Java module (`com.github.wnameless.json.base`).
 
-Only Jackson 3 comes with json-base. For any other library, add it to your own dependencies:
+json-base brings no JSON library with it: add the one you use to your own dependencies.
 
-| Library     | Dependency                                     | Comes with json-base | Core               | Value wrapper       |
-| ----------- | ---------------------------------------------- | -------------------- | ------------------ | ------------------- |
-| Jackson 3   | `tools.jackson.core:jackson-databind`          | yes                  | `Jackson3JsonCore` | `Jackson3JsonValue` |
-| Jackson 2   | `com.fasterxml.jackson.core:jackson-databind`  | no                   | `JacksonJsonCore`  | `JacksonJsonValue`  |
-| Gson        | `com.google.code.gson:gson`                    | no                   | `GsonJsonCore`     | `GsonJsonValue`     |
-| org.json    | `org.json:json`                                | no                   | `OrgJsonCore`      | `OrgJsonValue`      |
-| Jakarta     | `org.eclipse.parsson:jakarta.json`             | no                   | `JakartaJsonCore`  | `JakartaJsonValue`  |
+| Library     | Dependency                                     | Core               | Value wrapper       |
+| ----------- | ---------------------------------------------- | ------------------ | ------------------- |
+| Jackson 3   | `tools.jackson.core:jackson-databind`          | `Jackson3JsonCore` | `Jackson3JsonValue` |
+| Jackson 2   | `com.fasterxml.jackson.core:jackson-databind`  | `JacksonJsonCore`  | `JacksonJsonValue`  |
+| Gson        | `com.google.code.gson:gson`                    | `GsonJsonCore`     | `GsonJsonValue`     |
+| org.json    | `org.json:json`                                | `OrgJsonCore`      | `OrgJsonValue`      |
+| Jakarta     | `org.eclipse.parsson:jakarta.json`             | `JakartaJsonCore`  | `JakartaJsonValue`  |
 
 ## Core concepts
 | Type                                                  | What it is for                                                                                   |
