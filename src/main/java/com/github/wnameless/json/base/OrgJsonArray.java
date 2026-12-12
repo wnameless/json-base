@@ -18,6 +18,7 @@ package com.github.wnameless.json.base;
 import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.util.Iterator;
+import java.util.Objects;
 import org.json.JSONArray;
 
 /**
@@ -44,21 +45,26 @@ public final class OrgJsonArray implements JsonArrayCore<OrgJsonValue> {
 
   @Override
   public void add(JsonSource jsonValue) {
-    jsonArray.put(jsonValue.getSource());
+    jsonArray.put(OrgJsonValue.toOrgJsonSource(jsonValue));
   }
 
   @Override
   public void set(int index, JsonSource jsonValue) {
-    jsonArray.put(index, jsonValue.getSource());
+    // JSONArray#put(int, Object) pads the array with nulls beyond its end: keep the bounds of the
+    // other implementations
+    Objects.checkIndex(index, jsonArray.length());
+    jsonArray.put(index, OrgJsonValue.toOrgJsonSource(jsonValue));
   }
 
   @Override
   public OrgJsonValue remove(int index) {
+    Objects.checkIndex(index, jsonArray.length());
     return new OrgJsonValue(jsonArray.remove(index));
   }
 
   @Override
   public OrgJsonValue get(int index) {
+    Objects.checkIndex(index, jsonArray.length());
     return new OrgJsonValue(jsonArray.get(index));
   }
 

@@ -87,3 +87,8 @@ Version 3.2.0
 + Add JsonPrinter#minimalPrint(JsonValueBase) and #prettyPrint(JsonValueBase), which print any JSON value from its tree with no JSON library, so even a plain JsonValueBase implementation can be written as JSON
 * Change JsonPrinter#toJsonString to convert null to the JSON null instead of the empty string "", which changed the data
 * JsonPrinter#minimalPrint / #prettyPrint now have JsonValueBase overloads, so a call with a literal null no longer compiles; cast it, e.g. (String) null
+* Fix OrgJsonValue#equals so numbers compare as org.json's similar() does: 1 and 1.0 values are equal, as arrays holding them already were
+* Make OrgJsonObject#set and OrgJsonArray#add / #set throw ClassCastException for a value of another JSON library, as the other implementations do, instead of storing it as a string
+* Make OrgJsonArray#set throw IndexOutOfBoundsException beyond the end of the array instead of padding it with nulls
+* Fix OrgJsonValue#asBigInteger failing on integral numbers such as 1e2 or 100.0; a fraction is now truncated, as in asInt / asLong
+* Make JsonArrayBase#get and JsonArrayCore#set / #remove throw IndexOutOfBoundsException for an index out of range on every implementation (Jackson threw NullPointerException, org.json JSONException or NullPointerException)

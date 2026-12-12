@@ -51,16 +51,20 @@ public final class Jackson3JsonArray implements JsonArrayCore<Jackson3JsonValue>
 
   @Override
   public void set(int index, JsonSource jsonValue) {
+    Objects.checkIndex(index, jsonArray.size());
     jsonArray.set(index, (JsonNode) jsonValue.getSource());
   }
 
   @Override
   public Jackson3JsonValue remove(int index) {
+    // ArrayNode returns null for an index out of range
+    Objects.checkIndex(index, jsonArray.size());
     return new Jackson3JsonValue(jsonArray.remove(index));
   }
 
   @Override
   public Jackson3JsonValue get(int index) {
+    Objects.checkIndex(index, jsonArray.size());
     return new Jackson3JsonValue(jsonArray.get(index));
   }
 

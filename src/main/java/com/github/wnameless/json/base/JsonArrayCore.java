@@ -35,6 +35,7 @@ public interface JsonArrayCore<JVC extends JsonValueCore<JVC>>
    * Sets an element by given {@link JsonSource}.
    * 
    * @param jsonSource a {@link JsonSource}
+   * @throws ClassCastException if jsonSource holds a value of another JSON library
    */
   void add(JsonSource jsonSource);
 
@@ -43,6 +44,8 @@ public interface JsonArrayCore<JVC extends JsonValueCore<JVC>>
    * 
    * @param index a position in this JSON array
    * @param jsonSource a {@link JsonSource}
+   * @throws IndexOutOfBoundsException if index is out of range: set does not extend the array
+   * @throws ClassCastException if jsonSource holds a value of another JSON library
    */
   void set(int index, JsonSource jsonSource);
 
@@ -51,6 +54,7 @@ public interface JsonArrayCore<JVC extends JsonValueCore<JVC>>
    * 
    * @param index a position in this JSON array
    * @return the removed element
+   * @throws IndexOutOfBoundsException if index is out of range
    */
   JVC remove(int index);
 

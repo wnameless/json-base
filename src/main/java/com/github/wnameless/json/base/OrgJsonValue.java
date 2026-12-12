@@ -45,12 +45,26 @@ public final class OrgJsonValue implements JsonValueCore<OrgJsonValue> {
    */
   public OrgJsonValue(Object jsonValue) {
     if (jsonValue == null) throw new NullPointerException();
-    if (!(jsonValue instanceof Boolean || jsonValue instanceof String || jsonValue instanceof Number
-        || jsonValue instanceof JSONArray || jsonValue instanceof JSONObject
-        || jsonValue == JSONObject.NULL)) {
-      throw new IllegalArgumentException();
-    }
+    if (!isOrgJsonValue(jsonValue)) throw new IllegalArgumentException();
     this.jsonValue = jsonValue;
+  }
+
+  static boolean isOrgJsonValue(Object value) {
+    return value instanceof Boolean || value instanceof String || value instanceof Number
+        || value instanceof JSONArray || value instanceof JSONObject || value == JSONObject.NULL;
+  }
+
+  /**
+   * Returns the source of given {@link JsonSource} for storing in an org.json container. Like the
+   * casts of the other implementations, it throws {@link ClassCastException} for the source of
+   * another JSON library, which org.json would otherwise store and write as a string.
+   */
+  static Object toOrgJsonSource(JsonSource jsonSource) {
+    Object source = jsonSource.getSource();
+    if (!isOrgJsonValue(source)) {
+      throw new ClassCastException(source.getClass().getName() + " is not an org.json value");
+    }
+    return source;
   }
 
   /**
@@ -116,7 +130,9 @@ public final class OrgJsonValue implements JsonValueCore<OrgJsonValue> {
 
   @Override
   public BigInteger asBigInteger() {
-    return new BigInteger(jsonValue.toString());
+    // Like asInt and asLong, and org.json's own getBigInteger, an integral 1e2 or 100.0 gives 100
+    // and a fraction is truncated
+    return asBigDecimal().toBigInteger();
   }
 
   @Override
@@ -160,7 +176,7 @@ public final class OrgJsonValue implements JsonValueCore<OrgJsonValue> {
     }
     if (value instanceof Number n) {
       // Non-finite numbers are never similar unless identical
-      if ((n instanceof Double || n instanceof Float) && !Double.isFinite(n.doubleValue())) {
+      if (!isFinite(n)) {
         return n.hashCode();
       }
       // Numbers are similar if their BigDecimal forms (built like org.json does) compare equal
@@ -187,7 +203,34 @@ public final class OrgJsonValue implements JsonValueCore<OrgJsonValue> {
     if (jsonValue instanceof JSONArray ja) {
       return ja.similar(jv.jsonValue);
     }
+    if (jsonValue instanceof Number n && jv.jsonValue instanceof Number m) {
+      return similarNumbers(n, m);
+    }
     return Objects.equals(jsonValue, jv.jsonValue);
+  }
+
+  /**
+   * Compares numbers as org.json's similar() compares members (JSONObject#isNumberSimilar), so a
+   * value is equal to another exactly when arrays holding them are similar, and keeps
+   * {@link #similarHashCode(Object)} consistent. Unlike similar(), a non-finite number, which
+   * org.json containers reject but a value may wrap, equals an equal one.
+   */
+  static boolean similarNumbers(Number n, Number m) {
+    if (!isFinite(n) || !isFinite(m)) return n.equals(m);
+    if (n.getClass() == m.getClass() && n instanceof Comparable) {
+      @SuppressWarnings({"rawtypes", "unchecked"})
+      int compareTo = ((Comparable) n).compareTo(m);
+      return compareTo == 0;
+    }
+    try {
+      return new BigDecimal(n.toString()).compareTo(new BigDecimal(m.toString())) == 0;
+    } catch (NumberFormatException e) {
+      return n.equals(m);
+    }
+  }
+
+  private static boolean isFinite(Number n) {
+    return !(n instanceof Double || n instanceof Float) || Double.isFinite(n.doubleValue());
   }
 
   @Override

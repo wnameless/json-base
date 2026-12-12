@@ -47,7 +47,7 @@ public final class OrgJsonObject implements JsonObjectCore<OrgJsonValue> {
 
   @Override
   public void set(String name, JsonSource jsonValue) {
-    jsonObject.put(name, jsonValue.getSource());
+    jsonObject.put(name, OrgJsonValue.toOrgJsonSource(jsonValue));
   }
 
   @Override

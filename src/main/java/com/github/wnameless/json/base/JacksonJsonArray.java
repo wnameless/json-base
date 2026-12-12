@@ -56,11 +56,14 @@ public final class JacksonJsonArray implements JsonArrayCore<JacksonJsonValue> {
 
   @Override
   public JacksonJsonValue remove(int index) {
+    // ArrayNode returns null for an index out of range
+    Objects.checkIndex(index, jsonArray.size());
     return new JacksonJsonValue(jsonArray.remove(index));
   }
 
   @Override
   public JacksonJsonValue get(int index) {
+    Objects.checkIndex(index, jsonArray.size());
     return new JacksonJsonValue(jsonArray.get(index));
   }
 

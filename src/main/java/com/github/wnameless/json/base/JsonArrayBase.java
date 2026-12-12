@@ -36,6 +36,7 @@ public interface JsonArrayBase<JVB extends JsonValueBase<JVB>>
    * 
    * @param index a position in this JSON array
    * @return a JSON value wrapper
+   * @throws IndexOutOfBoundsException if index is out of range
    */
   JVB get(int index);
 

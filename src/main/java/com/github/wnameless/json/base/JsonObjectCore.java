@@ -35,6 +35,7 @@ public interface JsonObjectCore<JVC extends JsonValueCore<JVC>>
    * 
    * @param name a field name
    * @param jsonSource a {@link JsonSource}
+   * @throws ClassCastException if jsonSource holds a value of another JSON library
    */
   void set(String name, JsonSource jsonSource);
 
