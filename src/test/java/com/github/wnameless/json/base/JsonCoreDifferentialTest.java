@@ -32,7 +32,10 @@ import org.junit.jupiter.api.Test;
  * different {@link Number} class for the same number on different cores. Jackson parses floats as
  * {@code double} by default, so the cores compared on every number use
  * {@code USE_BIG_DECIMAL_FOR_FLOATS}; the default Jackson cores are compared only on numbers that a
- * {@code double} holds exactly. org.json does not keep the order of object members, so only the
+ * {@code double} holds exactly, and by their {@code double} value: they convert a {@code double}
+ * with {@code BigDecimal.valueOf}, and before JDK 19 {@code Double.toString} did not always give the
+ * shortest decimal (JDK-4511638), e.g. {@code 2.4344550000000002E20} for {@code 2434.455e17} on JDK
+ * 17, the baseline CI runs on. org.json does not keep the order of object members, so only the
  * other cores are checked for member order.
  * <p>
  * Gson, org.json and Jakarta keep each number as it is written, so they must also return the same
@@ -72,7 +75,7 @@ public class JsonCoreDifferentialTest {
     for (int i = 0; i < TREES; i++) {
       String json = new JsonTextGenerator(random, true).value(0);
       Object expected = JsonValueUtils.toObject(EXACT_CORES.get("Jackson3").parse(json));
-      EXACT_CORES.forEach((name, core) -> checkCore(name, core, json, expected));
+      EXACT_CORES.forEach((name, core) -> checkCore(name, core, json, expected, false));
 
       Object expectedTypes = JsonValueUtils.toObject(EXACT_CORES.get("Gson").parse(json));
       for (String name : TYPED_CORES) {
@@ -89,14 +92,16 @@ public class JsonCoreDifferentialTest {
     for (int i = 0; i < TREES; i++) {
       String json = new JsonTextGenerator(random, false).value(0);
       Object expected = JsonValueUtils.toObject(EXACT_CORES.get("Jackson3").parse(json));
-      DEFAULT_JACKSON_CORES.forEach((name, core) -> checkCore(name, core, json, expected));
+      DEFAULT_JACKSON_CORES.forEach((name, core) -> checkCore(name, core, json, expected, true));
     }
   }
 
-  private static void checkCore(String name, JsonCore<?> core, String json, Object expected) {
+  private static void checkCore(String name, JsonCore<?> core, String json, Object expected,
+      boolean byDouble) {
     boolean ordered = !name.equals("OrgJson");
     JsonValueCore<?> value = core.parse(json);
-    assertSameData(expected, JsonValueUtils.toObject(value), ordered, name + " parse", json);
+    assertSameData(expected, JsonValueUtils.toObject(value), ordered, byDouble, name + " parse",
+        json);
 
     JsonValueCore<?> again = core.parse(json);
     assertEquals(value, again, name + " equals: " + json);
@@ -112,7 +117,7 @@ public class JsonCoreDifferentialTest {
     outputs.add(printed);
     outputs.add(JsonPrinter.prettyPrint(value));
     for (String output : outputs) {
-      assertSameData(expected, JsonValueUtils.toObject(core.parse(output)), ordered,
+      assertSameData(expected, JsonValueUtils.toObject(core.parse(output)), ordered, byDouble,
           name + " reparse of " + output, json);
     }
     // Numbers are printed with their scale, so the reparse returns the same Number types
@@ -123,15 +128,17 @@ public class JsonCoreDifferentialTest {
   }
 
   private static void assertSameData(Object expected, Object actual, boolean ordered,
-      String what, String json) {
-    assertTrue(sameData(expected, actual, ordered),
+      boolean byDouble, String what, String json) {
+    assertTrue(sameData(expected, actual, ordered, byDouble),
         () -> what + "\n  input:    " + json + "\n  expected: " + expected + "\n  actual:   "
             + actual);
   }
 
-  private static boolean sameData(Object expected, Object actual, boolean ordered) {
+  private static boolean sameData(Object expected, Object actual, boolean ordered,
+      boolean byDouble) {
     if (expected instanceof Number e && actual instanceof Number a) {
-      return new BigDecimal(e.toString()).compareTo(new BigDecimal(a.toString())) == 0;
+      if (new BigDecimal(e.toString()).compareTo(new BigDecimal(a.toString())) == 0) return true;
+      return byDouble && Double.compare(e.doubleValue(), a.doubleValue()) == 0;
     }
     if (expected instanceof Map<?, ?> e && actual instanceof Map<?, ?> a) {
       if (ordered) {
@@ -140,14 +147,14 @@ public class JsonCoreDifferentialTest {
         if (!new HashSet<>(e.keySet()).equals(new HashSet<>(a.keySet()))) return false;
       }
       for (Object key : e.keySet()) {
-        if (!sameData(e.get(key), a.get(key), ordered)) return false;
+        if (!sameData(e.get(key), a.get(key), ordered, byDouble)) return false;
       }
       return true;
     }
     if (expected instanceof List<?> e && actual instanceof List<?> a) {
       if (e.size() != a.size()) return false;
       for (int i = 0; i < e.size(); i++) {
-        if (!sameData(e.get(i), a.get(i), ordered)) return false;
+        if (!sameData(e.get(i), a.get(i), ordered, byDouble)) return false;
       }
       return true;
     }
