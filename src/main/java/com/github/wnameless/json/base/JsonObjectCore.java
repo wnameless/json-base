@@ -18,7 +18,10 @@ package com.github.wnameless.json.base;
 /**
  * 
  * {@link JsonObjectCore} extends {@link JsonObjectBase}, {@link JsonValueCore} and adds few methods
- * to make it mutable.
+ * to make it mutable.<br>
+ * <br>
+ * A change made by {@link #set(String, JsonSource)} or {@link #remove(String)} shows in every
+ * wrapper of this object and in every object or array that holds it. See {@link JsonValueCore}.
  * 
  * @author Wei-Ming Wu
  *

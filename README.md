@@ -85,7 +85,7 @@ String output = jsonCore.toJson(val); // written by the mapper, not by val.toJso
 - JacksonJsonCore and Jackson3JsonCore write with their ObjectMapper.
 - GsonJsonCore writes with its Gson, but always writes nulls, even if the Gson does not `serializeNulls()`.
 - OrgJsonCore has no settings and returns `val.toJson()`.
-- JakartaJsonCore returns `val.toJson()`. Values parsed by it keep the configuration of its JsonReaderFactory (e.g. `JsonGenerator.PRETTY_PRINTING`), but a JakartaJsonObject or JakartaJsonArray changed by `set`, `add` or `remove` is rebuilt with the default configuration.
+- JakartaJsonCore returns `val.toJson()`. Values parsed by it keep the configuration of its JsonReaderFactory (e.g. `JsonGenerator.PRETTY_PRINTING`) until something in them is changed by `set`, `add` or `remove`; the changed object or array and every one above it are then rebuilt with the default configuration.
 - The JsonCores created without settings (e.g. `new Jackson3JsonCore()`) also return `val.toJson()`.
 - A JsonCore of Jackson or Gson throws IllegalArgumentException for a value of another JSON implementation.
 
@@ -144,6 +144,17 @@ If user wants to implement zir own JSON data wrappers, here are some interfaces 
 
 For immutable JSON data: JsonValueBase, JsonArrayBase, JsonObjectBase <br>
 For mutable JSON data: JsonCore, JsonValueCore, JsonArrayCore, JsonObjectCore
+
+Changes made through nested wrappers show in their parents on every implementation. The wrappers handed out by `asObject()`, `asArray()`, `asValue()`, `get` and iteration share the data they wrap, and a value set into or added to an object or array is held by it, not copied:
+```java
+JsonValueCore<?> root = jsonCore.parse("{\"a\":{}}");
+root.asObject().get("a").asObject().set("b", jsonCore.parse("1"));
+root.toJson(); // {"a":{"b":1}}
+```
+Jakarta values are immutable, so the Jakarta wrappers share changeable nodes instead. As a result:
+- `getSource()` returns the wrapped Jakarta value until something in it is changed, and a Jakarta value built from the changed data after that.
+- Only wrappers handed out by one another share nodes: two wrappers created separately around the same Jakarta value do not see each other's changes.
+- Reading can update the nodes, so a tree of Jakarta wrappers is not safe to use from several threads at once, even only for reading.
 ### JsonCore
 ```java
 public interface JsonCore<JVC extends JsonValueCore<?>> {

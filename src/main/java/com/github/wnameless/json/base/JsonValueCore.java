@@ -23,6 +23,14 @@ package com.github.wnameless.json.base;
  * <br>
  * It also extends {@link JsonSource} which allows it returns the JSON implementation object of this
  * wrapper.
+ * <p>
+ * <b>Changes through nested wrappers.</b> On every implementation, the wrappers handed out by
+ * {@link #asObject()}, {@link #asArray()}, {@link #asValue()}, {@code get} and iteration share the
+ * JSON data they wrap. A change made through any of them shows in the value it
+ * came from, in every object or array that holds it, and in the root. A value set into or added to
+ * an object or array is held by it, not copied: later changes through that value's wrappers show
+ * in the parent too. Jakarta JSON-P values are immutable, so its wrappers keep changeable nodes
+ * instead; see {@link JakartaJsonValue} for what that means for {@link #getSource()}.
  * 
  * @author Wei-Ming Wu
  *

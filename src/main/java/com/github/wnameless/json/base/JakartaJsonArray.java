@@ -18,21 +18,25 @@ package com.github.wnameless.json.base;
 import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.util.Iterator;
-import java.util.Objects;
-import jakarta.json.Json;
+import java.util.stream.IntStream;
 import jakarta.json.JsonArray;
-import jakarta.json.JsonValue;
 
 /**
  * 
- * The Jakarta implementation of {@link JsonArrayCore}.
+ * The Jakarta implementation of {@link JsonArrayCore}.<br>
+ * <br>
+ * Jakarta values are immutable, so this wrapper holds a changeable node instead, shared with every
+ * wrapper of the same array: a change made through any of them shows in the others and in the
+ * parents that hold the array, as it does on the other implementations. See
+ * {@link JakartaJsonValue} for what this means for {@link #getSource()}, the reader configuration
+ * and threads.
  * 
  * @author Wei-Ming Wu
  *
  */
 public final class JakartaJsonArray implements JsonArrayCore<JakartaJsonValue> {
 
-  private JsonArray jsonArray;
+  private final JakartaArrayNode node;
 
   /**
    * Creates a {@link JakartaJsonArray} that wraps given Jakarta JSON-P {@link JsonArray}.
@@ -42,41 +46,50 @@ public final class JakartaJsonArray implements JsonArrayCore<JakartaJsonValue> {
    */
   public JakartaJsonArray(JsonArray jsonArray) {
     if (jsonArray == null) throw new NullPointerException();
-    this.jsonArray = jsonArray;
+    node = new JakartaArrayNode(jsonArray);
+  }
+
+  private JakartaJsonArray(JakartaArrayNode node) {
+    this.node = node;
+  }
+
+  static JakartaJsonArray of(JakartaArrayNode node) {
+    return new JakartaJsonArray(node);
+  }
+
+  JakartaArrayNode node() {
+    return node;
   }
 
   @Override
   public void add(JsonSource jsonValue) {
-    jsonArray = Json.createArrayBuilder(jsonArray).add((JsonValue) jsonValue.getSource()).build();
+    node.add(JakartaNode.share(jsonValue));
   }
 
   @Override
   public void set(int index, JsonSource jsonValue) {
-    jsonArray =
-        Json.createArrayBuilder(jsonArray).set(index, (JsonValue) jsonValue.getSource()).build();
+    node.set(index, JakartaNode.share(jsonValue));
   }
 
   @Override
   public JakartaJsonValue remove(int index) {
-    JakartaJsonValue value = new JakartaJsonValue(jsonArray.get(index));
-    jsonArray = Json.createArrayBuilder(jsonArray).remove(index).build();
-    return value;
+    return JakartaJsonValue.of(node.remove(index));
   }
 
   @Override
   public JakartaJsonValue get(int index) {
-    return new JakartaJsonValue(jsonArray.get(index));
+    return JakartaJsonValue.of(node.get(index));
   }
 
   @Override
   public int size() {
-    return jsonArray.size();
+    return node.size();
   }
 
   @Override
   public Iterator<JakartaJsonValue> iterator() {
-    return new TransformIterator<JsonValue, JakartaJsonValue>(jsonArray.iterator(),
-        JakartaJsonValue::new);
+    return new TransformIterator<Integer, JakartaJsonValue>(
+        IntStream.range(0, node.size()).iterator(), i -> JakartaJsonValue.of(node.get(i)));
   }
 
   @Override
@@ -156,12 +169,12 @@ public final class JakartaJsonArray implements JsonArrayCore<JakartaJsonValue> {
 
   @Override
   public JakartaJsonValue asValue() {
-    return new JakartaJsonValue(jsonArray);
+    return JakartaJsonValue.of(node);
   }
 
   @Override
   public Object getSource() {
-    return jsonArray;
+    return node.build();
   }
 
   @Override
@@ -171,18 +184,18 @@ public final class JakartaJsonArray implements JsonArrayCore<JakartaJsonValue> {
 
   @Override
   public int hashCode() {
-    return jsonArray.hashCode();
+    return node.build().hashCode();
   }
 
   @Override
   public boolean equals(Object o) {
     if (this == o) return true;
-    return o instanceof JakartaJsonArray ja && Objects.equals(jsonArray, ja.jsonArray);
+    return o instanceof JakartaJsonArray ja && node.build().equals(ja.node.build());
   }
 
   @Override
   public String toString() {
-    return jsonArray.toString();
+    return node.build().toString();
   }
 
 }

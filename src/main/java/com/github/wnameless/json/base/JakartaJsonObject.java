@@ -20,21 +20,24 @@ import java.math.BigInteger;
 import java.util.AbstractMap.SimpleImmutableEntry;
 import java.util.Iterator;
 import java.util.Map.Entry;
-import java.util.Objects;
-import jakarta.json.Json;
 import jakarta.json.JsonObject;
-import jakarta.json.JsonValue;
 
 /**
  * 
- * The Jakarta implementation of {@link JsonObjectCore}.
+ * The Jakarta implementation of {@link JsonObjectCore}.<br>
+ * <br>
+ * Jakarta values are immutable, so this wrapper holds a changeable node instead, shared with every
+ * wrapper of the same object: a change made through any of them shows in the others and in the
+ * parents that hold the object, as it does on the other implementations. See
+ * {@link JakartaJsonValue} for what this means for {@link #getSource()}, the reader configuration
+ * and threads.
  * 
  * @author Wei-Ming Wu
  *
  */
 public final class JakartaJsonObject implements JsonObjectCore<JakartaJsonValue> {
 
-  private JsonObject jsonObject;
+  private final JakartaObjectNode node;
 
   /**
    * Creates a {@link JakartaJsonObject} that wraps given Jakarta JSON-P {@link JsonObject}.
@@ -44,48 +47,58 @@ public final class JakartaJsonObject implements JsonObjectCore<JakartaJsonValue>
    */
   public JakartaJsonObject(JsonObject jsonObject) {
     if (jsonObject == null) throw new NullPointerException();
-    this.jsonObject = jsonObject;
+    node = new JakartaObjectNode(jsonObject);
+  }
+
+  private JakartaJsonObject(JakartaObjectNode node) {
+    this.node = node;
+  }
+
+  static JakartaJsonObject of(JakartaObjectNode node) {
+    return new JakartaJsonObject(node);
+  }
+
+  JakartaObjectNode node() {
+    return node;
   }
 
   @Override
   public void set(String name, JsonSource jsonValue) {
-    jsonObject =
-        Json.createObjectBuilder(jsonObject).add(name, (JsonValue) jsonValue.getSource()).build();
+    if (name == null) throw new NullPointerException();
+    node.set(name, JakartaNode.share(jsonValue));
   }
 
   @Override
   public boolean remove(String name) {
-    boolean isRemovable = jsonObject.containsKey(name);
-    jsonObject = Json.createObjectBuilder(jsonObject).remove(name).build();
-    return isRemovable;
+    if (name == null) throw new NullPointerException();
+    return node.remove(name);
   }
 
   @Override
   public boolean contains(String name) {
-    return jsonObject.containsKey(name);
+    return node.containsKey(name);
   }
 
   @Override
   public JakartaJsonValue get(String name) {
-    JsonValue value = jsonObject.get(name);
-    return value == null ? null : new JakartaJsonValue(value);
+    Object content = node.get(name);
+    return content == null ? null : JakartaJsonValue.of(content);
   }
 
   @Override
   public int size() {
-    return jsonObject.size();
+    return node.size();
   }
 
   @Override
   public Iterator<String> names() {
-    return jsonObject.keySet().iterator();
+    return node.names().iterator();
   }
 
   @Override
   public Iterator<Entry<String, JakartaJsonValue>> iterator() {
-    return new TransformIterator<Entry<String, JsonValue>, Entry<String, JakartaJsonValue>>(
-        jsonObject.entrySet().iterator(), member -> new SimpleImmutableEntry<>(member.getKey(),
-            new JakartaJsonValue(member.getValue())));
+    return new TransformIterator<String, Entry<String, JakartaJsonValue>>(node.names().iterator(),
+        name -> new SimpleImmutableEntry<>(name, JakartaJsonValue.of(node.get(name))));
   }
 
   @Override
@@ -165,12 +178,12 @@ public final class JakartaJsonObject implements JsonObjectCore<JakartaJsonValue>
 
   @Override
   public JakartaJsonValue asValue() {
-    return new JakartaJsonValue(jsonObject);
+    return JakartaJsonValue.of(node);
   }
 
   @Override
   public Object getSource() {
-    return jsonObject;
+    return node.build();
   }
 
   @Override
@@ -180,18 +193,18 @@ public final class JakartaJsonObject implements JsonObjectCore<JakartaJsonValue>
 
   @Override
   public int hashCode() {
-    return jsonObject.hashCode();
+    return node.build().hashCode();
   }
 
   @Override
   public boolean equals(Object o) {
     if (this == o) return true;
-    return o instanceof JakartaJsonObject jo && Objects.equals(jsonObject, jo.jsonObject);
+    return o instanceof JakartaJsonObject jo && node.build().equals(jo.node.build());
   }
 
   @Override
   public String toString() {
-    return jsonObject.toString();
+    return node.build().toString();
   }
 
 }
