@@ -37,6 +37,12 @@ public final class JsonValueUtils {
   private JsonValueUtils() {}
 
   /**
+   * The largest exponent {@link #toJavaNumber(BigDecimal)} expands into a {@link BigInteger}, the
+   * limit Jackson's StreamReadConstraints puts on the same conversion.
+   */
+  static final int MAX_BIG_INTEGER_SCALE = 100_000;
+
+  /**
    * Creates a Java {@link Object} from given {@link JsonValueBase}.
    * 
    * @param jsonValue a {@link JsonValueBase}
@@ -57,12 +63,20 @@ public final class JsonValueUtils {
   /**
    * Creates a {@link Number} by given {@link BigDecimal} from {@link Integer}, {@link Long},
    * {@link BigInteger}, {@link Double} and {@link BigDecimal} based on the size and scale of
-   * numeric.
+   * numeric.<br>
+   * <br>
+   * An integer whose exponent adds more than 100,000 zeros, such as {@code 1e100001}, is returned as
+   * the given {@link BigDecimal} instead of a {@link BigInteger}: the value is the same, but
+   * expanding it would take time and memory out of all proportion to its few characters of JSON
+   * ({@code 1e100000000} took over 20 seconds). Jackson limits the same conversion at the same
+   * exponent.
    * 
    * @param bd a {@link BigDecimal}
    * @return a {@link Number}
    */
   public static Number toJavaNumber(BigDecimal bd) {
+    // Checked first: on JDK 17, intValue and longValue expand the number too
+    if (bd.scale() < -MAX_BIG_INTEGER_SCALE) return bd;
     if (BigDecimal.valueOf(bd.intValue()).equals(bd)) {
       return bd.intValue();
     }

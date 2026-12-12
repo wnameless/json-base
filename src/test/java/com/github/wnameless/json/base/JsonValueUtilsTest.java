@@ -197,4 +197,32 @@ public class JsonValueUtilsTest {
     assertEquals(123.456, JsonValueUtils.toJavaNumber(bd).doubleValue());
   }
 
+  @Test
+  public void testToJavaNumberDoesNotExpandHugeExponents() {
+    BigDecimal limit = new BigDecimal("1e100000");
+    assertEquals(BigInteger.TEN.pow(100000), JsonValueUtils.toJavaNumber(limit));
+    for (String text : new String[] {"1e100001", "-25e100001", "1e1000000000", "0e100001"}) {
+      BigDecimal bd = new BigDecimal(text);
+      assertSame(bd, JsonValueUtils.toJavaNumber(bd), text);
+    }
+    // An integer written out in full is not expanded, so it stays a BigInteger however long
+    BigInteger written = BigInteger.TEN.pow(200000).add(BigInteger.ONE);
+    assertEquals(written, JsonValueUtils.toJavaNumber(new BigDecimal(written)));
+  }
+
+  @Test
+  public void testHugeExponentsThroughCores() {
+    String json = "{\"a\":1e1000000000,\"b\":1e2}";
+    for (JsonCore<?> core : new JsonCore<?>[] {new OrgJsonCore(), new JakartaJsonCore(),
+        new Jackson3JsonCore(tools.jackson.databind.json.JsonMapper.builder()
+            .enable(tools.jackson.databind.DeserializationFeature.USE_BIG_DECIMAL_FOR_FLOATS)
+            .build())}) {
+      JsonObjectCore<?> object = core.parse(json).asObject();
+      Object a = object.toMap().get("a");
+      assertEquals(0, new BigDecimal("1e1000000000").compareTo((BigDecimal) a), core.toString());
+      assertEquals(BigInteger.valueOf(100), object.toMap().get("b"));
+      assertTrue(JsonPrinter.minimalPrint(object).startsWith("{\"a\":1E+1000000000,"));
+    }
+  }
+
 }

@@ -124,7 +124,8 @@ public interface JsonValueBase<JVB extends JsonValueBase<JVB>> extends Jsonable 
    * Converts this to a Java {@link Number}.<br>
    * <br>
    * Converted {@link Number} is chosen from {@link Integer}, {@link Long}, {@link BigInteger},
-   * {@link Double} and {@link BigDecimal} based on the size and scale of numeric.
+   * {@link Double} and {@link BigDecimal} based on the size and scale of numeric, as
+   * {@link JsonValueUtils#toJavaNumber(BigDecimal)} does.
    * 
    * @return a {@link Number}
    */
