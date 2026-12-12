@@ -18,6 +18,7 @@ package com.github.wnameless.json.base;
 import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.util.AbstractMap.SimpleImmutableEntry;
+import java.util.Collections;
 import java.util.Iterator;
 import java.util.Map.Entry;
 import org.json.JSONObject;
@@ -71,7 +72,7 @@ public final class OrgJsonObject implements JsonObjectCore<OrgJsonValue> {
 
   @Override
   public Iterator<String> names() {
-    return jsonObject.keys();
+    return Collections.unmodifiableSet(jsonObject.keySet()).iterator();
   }
 
   @Override

@@ -57,7 +57,8 @@ public interface JsonObjectBase<JVB extends JsonValueBase<JVB>>
   int size();
 
   /**
-   * Returns field names of this JSON object.
+   * Returns field names of this JSON object. The iterator cannot remove names: use
+   * {@link JsonObjectCore#remove(String)} to remove a member.
    * 
    * @return an {@link Iterator} of field names
    */

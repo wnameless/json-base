@@ -74,7 +74,8 @@ public final class JacksonJsonObject implements JsonObjectCore<JacksonJsonValue>
 
   @Override
   public Iterator<String> names() {
-    return jsonObject.fieldNames();
+    return new TransformIterator<Entry<String, JsonNode>, String>(jsonObject.properties().iterator(),
+        Entry::getKey);
   }
 
   @Override

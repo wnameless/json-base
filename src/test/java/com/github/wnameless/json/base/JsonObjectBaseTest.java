@@ -23,6 +23,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Base64;
 import java.util.HashSet;
+import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -115,6 +116,17 @@ public class JsonObjectBaseTest {
 
     assertArrayEquals(new String[] {"str", "num", "bool", "obj"},
         Iterators.toArray(jakartaObj.names(), String.class));
+  }
+
+  @Test
+  public void testNamesCannotRemove() {
+    for (JsonObjectBase<?> obj : List.of(gsonObj, jacksonObj, jackson3Obj, orgObj, jakartaObj)) {
+      int size = obj.size();
+      Iterator<String> names = obj.names();
+      names.next();
+      assertThrows(UnsupportedOperationException.class, names::remove);
+      assertEquals(size, obj.size());
+    }
   }
 
   @Test

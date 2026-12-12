@@ -18,6 +18,7 @@ package com.github.wnameless.json.base;
 import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.util.AbstractMap.SimpleImmutableEntry;
+import java.util.Collections;
 import java.util.Iterator;
 import java.util.Map.Entry;
 import java.util.Objects;
@@ -74,7 +75,7 @@ public final class Jackson3JsonObject implements JsonObjectCore<Jackson3JsonValu
 
   @Override
   public Iterator<String> names() {
-    return jsonObject.propertyNames().iterator();
+    return Collections.unmodifiableCollection(jsonObject.propertyNames()).iterator();
   }
 
   @Override
