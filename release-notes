@@ -72,7 +72,7 @@ Version 3.1.1
 * Fix JsonPrinter#prettyPrint putting members of a JSON object in an array, or elements after a nested array, on the wrong line
 * JsonPrinter#prettyPrint writes empty JSON objects and arrays as "{ }" and "[ ]", as Jackson does
 
-Version 3.1.2
+Version 3.2.0
 * Add Javadoc to all public constructors and module-info.java
 * Speed up JsonPrinter#minimalPrint and #prettyPrint by checking whitespace without a regex
 * Fix OrgJsonValue#asNumber (and so #toMap / #toList) returning org.json's own Number types, e.g. BigDecimal for 1.5, instead of the types the other implementations return; written as text, 1e2 now gives 100, not 1E+2
