@@ -105,6 +105,21 @@ public class JsonPrinterTest {
         "\\t\\f\\rabc\"", JsonPrinter.toJsonString(str));
   }
 
+  @Test
+  public void testToJsonStringEscapesEveryControlCharacter() throws IOException {
+    assertEquals("\"\\u0000\\u0001\\u001F\u007f\"",
+        JsonPrinter.toJsonString("\u0000\u0001\u001f\u007f"));
+
+    StringBuilder all = new StringBuilder();
+    for (char c = 0; c < 0x80; c++) all.append(c);
+    all.append("\u00e9\u4e2d\ud83d\ude00");
+    String json = JsonPrinter.toJsonString(all.toString());
+    for (char c : json.toCharArray()) assertTrue(c >= 0x20, () -> "unescaped U+" + (int) c);
+    // Strict parsers read it back as the same string
+    assertEquals(all.toString(), MAPPER.readValue(json, String.class));
+    assertEquals(all.toString(), new com.google.gson.Gson().fromJson(json, String.class));
+  }
+
   static final ObjectMapper MAPPER = new ObjectMapper();
   // Jackson's default pretty printer, with "\n" instead of the system line separator
   static final ObjectWriter PRETTY_WRITER = MAPPER.writer(

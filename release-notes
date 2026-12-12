@@ -80,3 +80,4 @@ Version 3.2.0
 * Document in JsonValueCore, JsonObjectCore and JsonArrayCore that changes through nested wrappers show in the parent on every implementation
 * Speed up JakartaJsonCore#parse (no-arg constructor) and writing changed Jakarta values about 20 times by creating the JSON-P reader and builder factories once, instead of looking up the provider on every call
 * Fix JsonObjectBase#names letting its iterator remove members on the Gson, Jackson, Jackson 3 and org.json implementations; it now throws UnsupportedOperationException on every implementation, as Jakarta did
+* Fix JsonPrinter#toJsonString leaving control characters other than \b \t \n \f \r unescaped, which made the result invalid JSON

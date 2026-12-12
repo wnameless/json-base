@@ -215,9 +215,12 @@ public final class JsonPrinter {
     }
   }
 
+  private static final char[] HEX_DIGITS = "0123456789ABCDEF".toCharArray();
+
   /**
    * Converts any Java String to the JSON string representation, which is quoted and escaped
-   * properly.
+   * properly: quotation marks, backslashes and all control characters (U+0000 to U+001F) are
+   * escaped.
    * 
    * @param javaString any Java String
    * @return a representation of JSON string
@@ -256,7 +259,12 @@ public final class JsonPrinter {
           sb.append("\\r");
           break;
         default:
-          sb.append(c);
+          if (c < 0x20) {
+            // Other control characters must be escaped too (RFC 8259), as Jackson writes them
+            sb.append("\\u00").append(HEX_DIGITS[c >> 4]).append(HEX_DIGITS[c & 0xF]);
+          } else {
+            sb.append(c);
+          }
       }
     }
     sb.append('"');
