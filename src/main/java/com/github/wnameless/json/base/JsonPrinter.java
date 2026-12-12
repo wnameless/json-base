@@ -332,15 +332,13 @@ public final class JsonPrinter {
   /**
    * Converts any Java String to the JSON string representation, which is quoted and escaped
    * properly: quotation marks, backslashes and all control characters (U+0000 to U+001F) are
-   * escaped.
+   * escaped. A null is converted to the JSON {@code null}, not to a string.
    * 
-   * @param javaString any Java String
-   * @return a representation of JSON string
+   * @param javaString any Java String, or null
+   * @return a representation of JSON string, or {@code null} if given javaString is null
    */
   public static String toJsonString(String javaString) {
-    if (javaString == null || javaString.isEmpty()) {
-      return "\"\"";
-    }
+    if (javaString == null) return "null";
 
     StringBuilder sb = new StringBuilder();
     appendJsonString(javaString, sb);

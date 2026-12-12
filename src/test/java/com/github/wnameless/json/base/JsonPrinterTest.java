@@ -108,7 +108,7 @@ public class JsonPrinterTest {
     String str = "";
     assertEquals("\"\"", JsonPrinter.toJsonString(str));
     str = null;
-    assertEquals("\"\"", JsonPrinter.toJsonString(str));
+    assertEquals("null", JsonPrinter.toJsonString(str));
     str = "\"\\\b\n\t\f\rabc";
     assertEquals("\"\\\"\\\\\\b\\n" + //
         "\\t\\f\\rabc\"", JsonPrinter.toJsonString(str));
