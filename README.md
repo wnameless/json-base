@@ -152,6 +152,8 @@ If user wants to implement zir own JSON data wrappers, here are some interfaces 
 For immutable JSON data: JsonValueBase, JsonArrayBase, JsonObjectBase <br>
 For mutable JSON data: JsonCore, JsonValueCore, JsonArrayCore, JsonObjectCore
 
+An implementation with no JSON library behind it can implement `toJson()` as `return JsonPrinter.minimalPrint(this);` (since 3.3.0). An implementation that wraps a JSON library should write with that library instead.
+
 Changes made through nested wrappers show in their parents on every implementation. The wrappers handed out by `asObject()`, `asArray()`, `asValue()`, `get` and iteration share the data they wrap, and a value set into or added to an object or array is held by it, not copied:
 ```java
 JsonValueCore<?> root = jsonCore.parse("{\"a\":{}}");
