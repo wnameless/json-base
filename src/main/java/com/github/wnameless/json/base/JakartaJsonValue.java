@@ -18,6 +18,7 @@ package com.github.wnameless.json.base;
 import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.util.Objects;
+import java.util.concurrent.atomic.AtomicReferenceFieldUpdater;
 import jakarta.json.JsonNumber;
 import jakarta.json.JsonString;
 import jakarta.json.JsonValue;
@@ -43,8 +44,9 @@ import jakarta.json.JsonValue;
  * <li>Only wrappers handed out by one another share nodes. Two wrappers created separately around
  * the same Jakarta value, e.g. with {@code new JakartaJsonValue(jsonValue)}, do not see each
  * other's changes.</li>
- * <li>Reading can update the nodes, since handing out a container turns it into a node. A tree of
- * wrappers is therefore not safe to use from several threads at once, even only for reading.</li>
+ * <li>Reading can update the nodes, since handing out a container turns it into a node. This is
+ * done safely: several threads may read one tree of wrappers at once, as long as none of them
+ * changes it.</li>
  * </ul>
  * 
  * @author Wei-Ming Wu
@@ -52,8 +54,12 @@ import jakarta.json.JsonValue;
  */
 public final class JakartaJsonValue implements JsonValueCore<JakartaJsonValue> {
 
-  // A JsonValue, or a JakartaNode once this value has handed out its object or array
-  private Object content;
+  private static final AtomicReferenceFieldUpdater<JakartaJsonValue, Object> CONTENT =
+      AtomicReferenceFieldUpdater.newUpdater(JakartaJsonValue.class, Object.class, "content");
+
+  // A JsonValue, or a JakartaNode once this value has handed out its object or array. It changes
+  // only once, from an object or array to its node, so threads reading at once get the same node.
+  private volatile Object content;
 
   /**
    * Creates a {@link JakartaJsonValue} that wraps given Jakarta JSON-P {@link JsonValue}.
@@ -83,11 +89,14 @@ public final class JakartaJsonValue implements JsonValueCore<JakartaJsonValue> {
    * one first, so later changes through this value show in the parent.
    */
   Object share() {
-    if (content instanceof JsonValue value) content = JakartaNode.toContent(value);
+    if (content instanceof JsonValue value) {
+      CONTENT.compareAndSet(this, value, JakartaNode.toContent(value));
+    }
     return content;
   }
 
   private JsonValue.ValueType type() {
+    Object content = this.content;
     if (content instanceof JakartaObjectNode) return JsonValue.ValueType.OBJECT;
     if (content instanceof JakartaArrayNode) return JsonValue.ValueType.ARRAY;
     return ((JsonValue) content).getValueType();
@@ -172,18 +181,12 @@ public final class JakartaJsonValue implements JsonValueCore<JakartaJsonValue> {
 
   @Override
   public JakartaJsonObject asObject() {
-    if (!(content instanceof JakartaObjectNode)) {
-      content = new JakartaObjectNode(((JsonValue) content).asJsonObject());
-    }
-    return JakartaJsonObject.of((JakartaObjectNode) content);
+    return JakartaJsonObject.of((JakartaObjectNode) share());
   }
 
   @Override
   public JakartaJsonArray asArray() {
-    if (!(content instanceof JakartaArrayNode)) {
-      content = new JakartaArrayNode(((JsonValue) content).asJsonArray());
-    }
-    return JakartaJsonArray.of((JakartaArrayNode) content);
+    return JakartaJsonArray.of((JakartaArrayNode) share());
   }
 
   @Override

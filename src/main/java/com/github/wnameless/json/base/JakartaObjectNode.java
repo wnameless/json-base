@@ -48,18 +48,19 @@ final class JakartaObjectNode implements JakartaNode {
     return members;
   }
 
-  int size() {
+  synchronized int size() {
     return members == null ? built.size() : members.size();
   }
 
-  boolean containsKey(String name) {
+  synchronized boolean containsKey(String name) {
     return members == null ? built.containsKey(name) : members.containsKey(name);
   }
 
   /**
-   * Returns the names; the set cannot be changed through.
+   * Returns the names; the set cannot be changed through. It may be iterated while other threads
+   * read this node, since reading only replaces the values of existing members.
    */
-  Set<String> names() {
+  synchronized Set<String> names() {
     return Collections.unmodifiableSet(members == null ? built.keySet() : members.keySet());
   }
 
@@ -67,7 +68,7 @@ final class JakartaObjectNode implements JakartaNode {
    * Returns the member of given name, first turning an object or array into a node held by this
    * node, so every wrapper of it shares that node; null if there is no such member.
    */
-  Object get(String name) {
+  synchronized Object get(String name) {
     Object content = members == null ? built.get(name) : members.get(name);
     if (content instanceof JsonValue value) {
       Object node = JakartaNode.toContent(value);
@@ -77,12 +78,12 @@ final class JakartaObjectNode implements JakartaNode {
     return content;
   }
 
-  void set(String name, Object content) {
+  synchronized void set(String name, Object content) {
     members().put(name, content);
     built = null;
   }
 
-  boolean remove(String name) {
+  synchronized boolean remove(String name) {
     if (!containsKey(name)) return false;
     members().remove(name);
     built = null;
@@ -90,7 +91,7 @@ final class JakartaObjectNode implements JakartaNode {
   }
 
   @Override
-  public JsonObject build() {
+  public synchronized JsonObject build() {
     if (built != null && (members == null || childrenUnchanged())) return built;
 
     JsonObjectBuilder builder = BUILDERS.createObjectBuilder();

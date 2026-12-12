@@ -46,7 +46,7 @@ final class JakartaArrayNode implements JakartaNode {
     return elements;
   }
 
-  int size() {
+  synchronized int size() {
     return elements == null ? built.size() : elements.size();
   }
 
@@ -56,7 +56,7 @@ final class JakartaArrayNode implements JakartaNode {
    *
    * @throws IndexOutOfBoundsException if the index is out of range
    */
-  Object get(int index) {
+  synchronized Object get(int index) {
     Object content = elements == null ? built.get(index) : elements.get(index);
     if (content instanceof JsonValue value) {
       Object node = JakartaNode.toContent(value);
@@ -66,17 +66,17 @@ final class JakartaArrayNode implements JakartaNode {
     return content;
   }
 
-  void add(Object content) {
+  synchronized void add(Object content) {
     elements().add(content);
     built = null;
   }
 
-  void set(int index, Object content) {
+  synchronized void set(int index, Object content) {
     elements().set(index, content);
     built = null;
   }
 
-  Object remove(int index) {
+  synchronized Object remove(int index) {
     Object content = get(index);
     elements().remove(index);
     built = null;
@@ -84,7 +84,7 @@ final class JakartaArrayNode implements JakartaNode {
   }
 
   @Override
-  public JsonArray build() {
+  public synchronized JsonArray build() {
     if (built != null && (elements == null || childrenUnchanged())) return built;
 
     JsonArrayBuilder builder = BUILDERS.createArrayBuilder();

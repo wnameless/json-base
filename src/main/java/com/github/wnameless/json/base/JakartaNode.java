@@ -34,6 +34,11 @@ import jakarta.json.JsonValue;
  * <p>
  * A content slot of a node or of a {@link JakartaJsonValue} holds either a {@link JsonValue} or a
  * {@link JakartaNode}.
+ * <p>
+ * Since reading creates nodes, nodes lock themselves while they are read or changed: threads that
+ * read one tree at once all get the same child nodes, and see complete copies. A node locks its
+ * children while it builds, never its parents, so in a tree without cycles the locks are always
+ * taken from parent to child.
  */
 interface JakartaNode {
 

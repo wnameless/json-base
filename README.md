@@ -154,7 +154,7 @@ root.toJson(); // {"a":{"b":1}}
 Jakarta values are immutable, so the Jakarta wrappers share changeable nodes instead. As a result:
 - `getSource()` returns the wrapped Jakarta value until something in it is changed, and a Jakarta value built from the changed data after that.
 - Only wrappers handed out by one another share nodes: two wrappers created separately around the same Jakarta value do not see each other's changes.
-- Reading can update the nodes, so a tree of Jakarta wrappers is not safe to use from several threads at once, even only for reading.
+- Reading can update the nodes, but safely: several threads may read one tree of Jakarta wrappers at once, as long as none of them changes it.
 ### JsonCore
 ```java
 public interface JsonCore<JVC extends JsonValueCore<?>> {

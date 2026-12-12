@@ -17,8 +17,14 @@ package com.github.wnameless.json.base;
 
 import static org.junit.jupiter.api.Assertions.*;
 import java.io.StringReader;
+import java.util.ArrayList;
 import java.util.Iterator;
+import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 import org.junit.jupiter.api.Test;
 import jakarta.json.Json;
 import jakarta.json.JsonArray;
@@ -201,6 +207,59 @@ public class JakartaJsonNodeTest {
 
     value.asObject().get("a").asObject().set("b", pretty.parse("3"));
     assertEquals("{\"a\":{\"b\":3},\"c\":2}", value.toJson());
+  }
+
+
+  @Test
+  public void testConcurrentReads() throws Exception {
+    StringBuilder json = new StringBuilder("{\"list\":[");
+    for (int i = 0; i < 100; i++) json.append(i == 0 ? "" : ",").append("{\"v\":").append(i).append('}');
+    json.append(']');
+    for (int i = 0; i < 100; i++) json.append(",\"k").append(i).append("\":{\"v\":").append(i).append('}');
+    JsonObject source = read(json.append('}').toString());
+    Map<String, Object> expected = JsonValueUtils.toMap(new JakartaJsonValue(source).asObject());
+
+    int threads = 4;
+    ExecutorService pool = Executors.newFixedThreadPool(threads);
+    try {
+      for (int round = 0; round < 300; round++) {
+        // Threads first read one fresh tree at the same moment, so they create its nodes together
+        JakartaJsonValue shared = new JakartaJsonValue(source);
+        String key = "k" + round % 100;
+        int index = round % 100;
+        CountDownLatch ready = new CountDownLatch(threads);
+        CountDownLatch go = new CountDownLatch(1);
+        List<Future<List<JakartaJsonObject>>> reads = new ArrayList<>();
+        for (int t = 0; t < threads; t++) {
+          reads.add(pool.submit(() -> {
+            ready.countDown();
+            go.await();
+            JakartaJsonObject root = shared.asObject();
+            List<JakartaJsonObject> members = List.of(root.get(key).asObject(),
+                root.get("list").asArray().get(index).asObject());
+            assertEquals(expected, root.toMap());
+            return members;
+          }));
+        }
+        ready.await();
+        go.countDown();
+
+        List<List<JakartaJsonObject>> members = new ArrayList<>();
+        for (Future<List<JakartaJsonObject>> read : reads) members.add(read.get());
+
+        // Then each thread's wrappers, changed one at a time, still change the shared tree
+        for (int t = 0; t < threads; t++) {
+          for (JakartaJsonObject member : members.get(t)) member.set("t" + t, core.parse("1"));
+        }
+        JakartaJsonObject root = shared.asObject();
+        for (JakartaJsonObject member : List.of(root.get(key).asObject(),
+            root.get("list").asArray().get(index).asObject())) {
+          for (int t = 0; t < threads; t++) assertTrue(member.contains("t" + t));
+        }
+      }
+    } finally {
+      pool.shutdownNow();
+    }
   }
 
 }
