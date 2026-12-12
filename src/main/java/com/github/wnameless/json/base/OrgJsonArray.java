@@ -169,6 +169,7 @@ public final class OrgJsonArray implements JsonArrayCore<OrgJsonValue> {
 
   @Override
   public boolean equals(Object o) {
+    o = JsonValueUtils.unwrapUnmodifiable(o);
     if (this == o) return true;
     return o instanceof OrgJsonArray ja && jsonArray.similar(ja.jsonArray);
   }

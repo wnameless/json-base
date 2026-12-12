@@ -148,6 +148,7 @@ public final class JacksonJsonValue implements JsonValueCore<JacksonJsonValue> {
 
   @Override
   public boolean equals(Object o) {
+    o = JsonValueUtils.unwrapUnmodifiable(o);
     if (this == o) return true;
     return o instanceof JacksonJsonValue jv && Objects.equals(jsonValue, jv.jsonValue);
   }

@@ -189,6 +189,7 @@ public final class JakartaJsonArray implements JsonArrayCore<JakartaJsonValue> {
 
   @Override
   public boolean equals(Object o) {
+    o = JsonValueUtils.unwrapUnmodifiable(o);
     if (this == o) return true;
     return o instanceof JakartaJsonArray ja && node.build().equals(ja.node.build());
   }

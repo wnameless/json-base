@@ -17,6 +17,7 @@ package com.github.wnameless.json.base;
 
 import java.io.IOException;
 import java.io.Reader;
+import java.util.Objects;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonElement;
@@ -87,12 +88,38 @@ public class GsonJsonCore implements JsonCore<GsonJsonValue> {
    */
   @Override
   public String toJson(JsonValueCore<?> jsonValue) {
+    return write(jsonValue);
+  }
+
+  // Both toJson overloads write here, never through the other overridable one, so a subclass that
+  // overrides toJson(JsonValueCore) never receives the value an unmodifiable view wraps
+  private String write(JsonValueCore<?> jsonValue) {
     if (!(jsonValue.getSource() instanceof JsonElement element)) {
       throw new IllegalArgumentException(
           "Source of given JsonValueCore must be a Gson JsonElement");
     }
     if (writer == null) return jsonValue.toJson();
     return writer.toJson(element);
+  }
+
+  /**
+   * Writes given {@link JsonValueBase} as {@link #toJson(JsonValueCore)} does. An
+   * {@link UnmodifiableJsonValue}, {@link UnmodifiableJsonObject} or {@link UnmodifiableJsonArray}
+   * view is written as the value it wraps.
+   * 
+   * @param jsonValue a {@link JsonValueCore} whose source is a Gson {@link JsonElement}, or an unmodifiable
+   *        view of one
+   * @return a JSON string
+   * @throws IllegalArgumentException if given {@link JsonValueBase}, or the value a view of it
+   *         wraps, is not a {@link JsonValueCore} whose source is a Gson {@link JsonElement}
+   */
+  @Override
+  public String toJson(JsonValueBase<?> jsonValue) {
+    if (!(JsonValueUtils.unwrapUnmodifiable(
+        Objects.requireNonNull(jsonValue)) instanceof JsonValueCore<?> value)) {
+      throw new IllegalArgumentException("Given JsonValueBase must be a JsonValueCore");
+    }
+    return write(value);
   }
 
 }

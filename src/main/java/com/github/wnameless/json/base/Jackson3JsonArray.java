@@ -172,6 +172,7 @@ public final class Jackson3JsonArray implements JsonArrayCore<Jackson3JsonValue>
 
   @Override
   public boolean equals(Object o) {
+    o = JsonValueUtils.unwrapUnmodifiable(o);
     if (this == o) return true;
     return o instanceof Jackson3JsonArray ja && Objects.equals(jsonArray, ja.jsonArray);
   }

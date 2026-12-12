@@ -182,6 +182,7 @@ public final class Jackson3JsonObject implements JsonObjectCore<Jackson3JsonValu
 
   @Override
   public boolean equals(Object o) {
+    o = JsonValueUtils.unwrapUnmodifiable(o);
     if (this == o) return true;
     return o instanceof Jackson3JsonObject jo && Objects.equals(jsonObject, jo.jsonObject);
   }

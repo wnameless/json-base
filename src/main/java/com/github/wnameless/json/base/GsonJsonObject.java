@@ -182,6 +182,7 @@ public final class GsonJsonObject implements JsonObjectCore<GsonJsonValue> {
 
   @Override
   public boolean equals(Object o) {
+    o = JsonValueUtils.unwrapUnmodifiable(o);
     if (this == o) return true;
     return o instanceof GsonJsonObject jo && Objects.equals(jsonObject, jo.jsonObject);
   }

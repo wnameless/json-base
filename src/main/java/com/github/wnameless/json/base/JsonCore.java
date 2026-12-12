@@ -60,4 +60,24 @@ public interface JsonCore<JVC extends JsonValueCore<JVC>> {
     return jsonValue.toJson();
   }
 
+  /**
+   * Writes given {@link JsonValueBase}, such as an {@link UnmodifiableJsonValue} view, as a JSON
+   * string with the settings of this {@link JsonCore}, as {@link #toJson(JsonValueCore)} does.<br>
+   * <br>
+   * The default implementation passes a {@link JsonValueCore} to {@link #toJson(JsonValueCore)} and
+   * returns {@code jsonValue.toJson()} for anything else. It does not unwrap views, so
+   * implementations outside this library never get hold of the value a view wraps. The cores of
+   * this library that write with their own settings unwrap views themselves.
+   * 
+   * @param jsonValue a {@link JsonValueBase} of the JSON implementation of this {@link JsonCore}, or
+   *        an unmodifiable view of one
+   * @return a JSON string
+   * @throws IllegalArgumentException if this {@link JsonCore} cannot write given
+   *         {@link JsonValueBase}
+   */
+  default String toJson(JsonValueBase<?> jsonValue) {
+    if (jsonValue instanceof JsonValueCore<?> value) return toJson(value);
+    return jsonValue.toJson();
+  }
+
 }

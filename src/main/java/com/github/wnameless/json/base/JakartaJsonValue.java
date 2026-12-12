@@ -201,6 +201,7 @@ public final class JakartaJsonValue implements JsonValueCore<JakartaJsonValue> {
 
   @Override
   public boolean equals(Object o) {
+    o = JsonValueUtils.unwrapUnmodifiable(o);
     if (this == o) return true;
     return o instanceof JakartaJsonValue jv && Objects.equals(getSource(), jv.getSource());
   }

@@ -178,6 +178,7 @@ public final class OrgJsonValue implements JsonValueCore<OrgJsonValue> {
 
   @Override
   public boolean equals(Object o) {
+    o = JsonValueUtils.unwrapUnmodifiable(o);
     if (this == o) return true;
     if (!(o instanceof OrgJsonValue jv)) return false;
     if (jsonValue instanceof JSONObject jo) {

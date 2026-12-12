@@ -22,11 +22,12 @@ import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 /**
  * 
  * {@link JsonValueUtils} provides convenient methods to generate Java objects from any JSON wrapper
- * in this library.
+ * in this library, and to make unmodifiable views of them.
  * 
  * @author Wei-Ming Wu
  *
@@ -109,6 +110,61 @@ public final class JsonValueUtils {
       map.put(name, toObject(val));
     }
     return map;
+  }
+
+  /**
+   * Returns an unmodifiable view of given {@link JsonValueBase}: nothing can be changed through the
+   * view or through any value it hands out, but changes made through the given value show in it.
+   * See {@link UnmodifiableJsonValue}.
+   * 
+   * @param jsonValue a {@link JsonValueBase}
+   * @return an {@link UnmodifiableJsonValue}, or the given value if it is one already
+   * @throws NullPointerException if given jsonValue is null
+   */
+  public static UnmodifiableJsonValue unmodifiableValue(JsonValueBase<?> jsonValue) {
+    if (jsonValue instanceof UnmodifiableJsonValue view) return view;
+    return new UnmodifiableJsonValue(
+        (JsonValueBase<?>) unwrapUnmodifiable(Objects.requireNonNull(jsonValue)));
+  }
+
+  /**
+   * Returns an unmodifiable view of given {@link JsonObjectBase}: nothing can be changed through the
+   * view or through any value it hands out, but changes made through the given object show in it.
+   * See {@link UnmodifiableJsonValue}.
+   * 
+   * @param jsonObject a {@link JsonObjectBase}
+   * @return an {@link UnmodifiableJsonObject}, or the given object if it is one already
+   * @throws NullPointerException if given jsonObject is null
+   */
+  public static UnmodifiableJsonObject unmodifiableObject(JsonObjectBase<?> jsonObject) {
+    if (jsonObject instanceof UnmodifiableJsonObject view) return view;
+    return new UnmodifiableJsonObject(Objects.requireNonNull(jsonObject));
+  }
+
+  /**
+   * Returns an unmodifiable view of given {@link JsonArrayBase}: nothing can be changed through the
+   * view or through any value it hands out, but changes made through the given array show in it.
+   * See {@link UnmodifiableJsonValue}.
+   * 
+   * @param jsonArray a {@link JsonArrayBase}
+   * @return an {@link UnmodifiableJsonArray}, or the given array if it is one already
+   * @throws NullPointerException if given jsonArray is null
+   */
+  public static UnmodifiableJsonArray unmodifiableArray(JsonArrayBase<?> jsonArray) {
+    if (jsonArray instanceof UnmodifiableJsonArray view) return view;
+    return new UnmodifiableJsonArray(Objects.requireNonNull(jsonArray));
+  }
+
+  /**
+   * Returns the value an unmodifiable view wraps, or the given object if it is not a view. The
+   * implementations unwrap the other side in equals, so that they and the views compare both ways.
+   * Package-private: handing the wrapped value out would defeat the views.
+   */
+  static Object unwrapUnmodifiable(Object o) {
+    if (o instanceof UnmodifiableJsonValue view) return view.jsonValue;
+    if (o instanceof UnmodifiableJsonObject view) return view.jsonObject;
+    if (o instanceof UnmodifiableJsonArray view) return view.jsonArray;
+    return o;
   }
 
 }

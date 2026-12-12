@@ -17,6 +17,7 @@ package com.github.wnameless.json.base;
 
 import java.io.IOException;
 import java.io.Reader;
+import java.util.Objects;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -86,6 +87,12 @@ public class JacksonJsonCore implements JsonCore<JacksonJsonValue> {
    */
   @Override
   public String toJson(JsonValueCore<?> jsonValue) {
+    return write(jsonValue);
+  }
+
+  // Both toJson overloads write here, never through the other overridable one, so a subclass that
+  // overrides toJson(JsonValueCore) never receives the value an unmodifiable view wraps
+  private String write(JsonValueCore<?> jsonValue) {
     if (!(jsonValue.getSource() instanceof JsonNode node)) {
       throw new IllegalArgumentException(
           "Source of given JsonValueCore must be a Jackson JsonNode");
@@ -96,6 +103,27 @@ public class JacksonJsonCore implements JsonCore<JacksonJsonValue> {
     } catch (JsonProcessingException e) {
       throw new RuntimeException(e);
     }
+  }
+
+  /**
+   * Writes given {@link JsonValueBase} as {@link #toJson(JsonValueCore)} does. An
+   * {@link UnmodifiableJsonValue}, {@link UnmodifiableJsonObject} or {@link UnmodifiableJsonArray}
+   * view is written as the value it wraps. Serializers registered on the {@link ObjectMapper} of this
+   * core for {@link JsonNode} see the node a view wraps, as they see any node they write.
+   * 
+   * @param jsonValue a {@link JsonValueCore} whose source is a Jackson {@link JsonNode}, or an unmodifiable
+   *        view of one
+   * @return a JSON string
+   * @throws IllegalArgumentException if given {@link JsonValueBase}, or the value a view of it
+   *         wraps, is not a {@link JsonValueCore} whose source is a Jackson {@link JsonNode}
+   */
+  @Override
+  public String toJson(JsonValueBase<?> jsonValue) {
+    if (!(JsonValueUtils.unwrapUnmodifiable(
+        Objects.requireNonNull(jsonValue)) instanceof JsonValueCore<?> value)) {
+      throw new IllegalArgumentException("Given JsonValueBase must be a JsonValueCore");
+    }
+    return write(value);
   }
 
 }

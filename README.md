@@ -18,6 +18,7 @@ To avoid JSON conversion between different JSON libraries(Jackson, Gson, org.jso
 | All special features of the selected JSON implementation are kept                                         | For example, the Gson object, which is used to create GsonJsonCore, can be configurated in advanced.            |
 | All special manipulations, which require original Java types in selected JSON implementation, are capable | For example, the JsonNode object of Jackson library can always be retrieved by calling JsonSource#getSource.  |
 | Java 9 modularity                                                                                         | This lib supports Java 9 modularity, but keeps Java 8 as the minimum version. Since v3.0.0, Java 17 is required. |
+| Unmodifiable views                                                                                        | JsonValueUtils#unmodifiableValue / #unmodifiableObject / #unmodifiableArray wrap any value in a read-only view, like Collections#unmodifiableList. |
 | Fully tested                                                                                              | The code coverage of json-base is 100%.                                                                           |
 
 ## Maven Repo
@@ -155,6 +156,19 @@ Jakarta values are immutable, so the Jakarta wrappers share changeable nodes ins
 - `getSource()` returns the wrapped Jakarta value until something in it is changed, and a Jakarta value built from the changed data after that.
 - Only wrappers handed out by one another share nodes: two wrappers created separately around the same Jakarta value do not see each other's changes.
 - Reading can update the nodes, but safely: several threads may read one tree of Jakarta wrappers at once, as long as none of them changes it.
+
+### Unmodifiable views
+JsonValueBase, JsonObjectBase and JsonArrayBase have no methods that change data, but the values every implementation hands out are JsonValueCore wrappers, which can be cast back or changed through their children. To hand a value to code that must not change it, wrap it in an unmodifiable view (since 3.3.0):
+```java
+JsonValueCore<?> value = jsonCore.parse("{\"a\":{\"b\":1}}");
+UnmodifiableJsonValue view = JsonValueUtils.unmodifiableValue(value);
+UnmodifiableJsonObject a = view.asObject().get("a").asObject(); // children are views too
+// A view is no JsonValueCore and has no getSource(), so it cannot be cast back or unwrapped
+```
+- Like Collections#unmodifiableList, it is a view, not a copy: nothing can be changed through the view or through any value it hands out, but changes made through the wrapped value show in it. To get a value nobody can change, wrap a copy, e.g. `JsonValueUtils.unmodifiableValue(jsonCore.parse(value.toJson()))`.
+- A view is equal to whatever the wrapped value is equal to, in both directions, with the same hashCode. As between the implementations themselves, only values of the same JSON library can be equal.
+- `toJson()` writes as the wrapped value does. `JsonCore#toJson(JsonValueBase)` writes a view with the settings of the core (Jackson ObjectMapper, Gson), as it does the wrapped value.
+- Reading a view from several threads at once is safe whenever reading the wrapped value is.
 ### JsonCore
 ```java
 public interface JsonCore<JVC extends JsonValueCore<?>> {
@@ -164,6 +178,11 @@ public interface JsonCore<JVC extends JsonValueCore<?>> {
   JsonValueCore<JVC> parse(Reader jsonReader) throws IOException;
 
   default String toJson(JsonValueCore<?> jsonValue) {
+    return jsonValue.toJson();
+  }
+
+  default String toJson(JsonValueBase<?> jsonValue) {
+    if (jsonValue instanceof JsonValueCore<?> value) return toJson(value);
     return jsonValue.toJson();
   }
 

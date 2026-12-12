@@ -15,7 +15,11 @@
  */
 package com.github.wnameless.json.base;
 
+import static com.github.wnameless.json.base.JsonValueUtils.unmodifiableArray;
+import static com.github.wnameless.json.base.JsonValueUtils.unmodifiableObject;
+import static com.github.wnameless.json.base.JsonValueUtils.unmodifiableValue;
 import static org.junit.jupiter.api.Assertions.*;
+import java.util.List;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.json.JSONString;
@@ -41,6 +45,31 @@ public class JsonEqualityTest {
     new EqualsTester()
         .addEqualityGroup(v1.asObject().get("a").asArray(), v1Copy.asObject().get("a").asArray())
         .addEqualityGroup(v2.asObject().get("a").asArray()).testEquals();
+
+    // Unmodifiable views compare as the values they wrap, both ways
+    new EqualsTester()
+        .addEqualityGroup(v1, v1Copy, unmodifiableValue(v1), unmodifiableValue(v1Copy))
+        .addEqualityGroup(v2, unmodifiableValue(v2)).testEquals();
+    new EqualsTester()
+        .addEqualityGroup(v1.asObject(), unmodifiableObject(v1.asObject()),
+            unmodifiableObject(v1Copy.asObject()), unmodifiableValue(v1).asObject())
+        .addEqualityGroup(v2.asObject(), unmodifiableObject(v2.asObject())).testEquals();
+    new EqualsTester()
+        .addEqualityGroup(v1.asObject().get("a").asArray(),
+            unmodifiableArray(v1.asObject().get("a").asArray()),
+            unmodifiableValue(v1Copy).asObject().get("a").asArray())
+        .addEqualityGroup(unmodifiableArray(v2.asObject().get("a").asArray())).testEquals();
+  }
+
+  @Test
+  public void testViewsOfDifferentLibrariesAreNeverEqual() {
+    EqualsTester tester = new EqualsTester();
+    for (JsonCore<?> core : List.of(new Jackson3JsonCore(), new JacksonJsonCore(),
+        new GsonJsonCore(), new OrgJsonCore(), new JakartaJsonCore())) {
+      JsonValueCore<?> value = core.parse(JSON_1);
+      tester.addEqualityGroup(value, unmodifiableValue(value));
+    }
+    tester.testEquals();
   }
 
   @Test

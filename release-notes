@@ -81,3 +81,8 @@ Version 3.2.0
 * Speed up JakartaJsonCore#parse (no-arg constructor) and writing changed Jakarta values about 20 times by creating the JSON-P reader and builder factories once, instead of looking up the provider on every call
 * Fix JsonObjectBase#names letting its iterator remove members on the Gson, Jackson, Jackson 3 and org.json implementations; it now throws UnsupportedOperationException on every implementation, as Jakarta did
 * Fix JsonPrinter#toJsonString leaving control characters other than \b \t \n \f \r unescaped, which made the result invalid JSON
+
+Version 3.3.0
++ Add JsonValueUtils#unmodifiableValue, #unmodifiableObject and #unmodifiableArray, which return read-only views (UnmodifiableJsonValue, UnmodifiableJsonObject, UnmodifiableJsonArray) of any JSON value
++ Add JsonCore#toJson(JsonValueBase), which writes views and other JsonValueBase values with the settings of JacksonJsonCore, Jackson3JsonCore and GsonJsonCore
+* Make the equals of every JSON wrapper accept unmodifiable views, so views and the values they wrap are equal both ways

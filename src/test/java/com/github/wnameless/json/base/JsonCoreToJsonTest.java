@@ -252,4 +252,122 @@ public class JsonCoreToJsonTest {
     assertEquals(jakarta.parse(SAMPLE).toJson(), jakarta.toJson(jakarta.parse(SAMPLE)));
   }
 
+  // JsonCore#toJson(JsonValueBase): views and values typed as JsonValueBase are written with the
+  // settings of the core, as the values they wrap are
+
+  static void assertWritesViewsLikeValues(JsonCore<?> core) {
+    JsonValueCore<?> value = core.parse(SAMPLE);
+    JsonObjectCore<?> object = value.asObject();
+    JsonArrayCore<?> array = object.get("arr").asArray();
+    JsonValueBase<?> base = value;
+    assertEquals(core.toJson(value), core.toJson(base));
+    assertEquals(core.toJson(value), core.toJson(JsonValueUtils.unmodifiableValue(value)));
+    assertEquals(core.toJson(object), core.toJson(JsonValueUtils.unmodifiableObject(object)));
+    assertEquals(core.toJson(array), core.toJson(JsonValueUtils.unmodifiableArray(array)));
+  }
+
+  @Test
+  public void testCoresWriteViewsLikeValues() {
+    assertWritesViewsLikeValues(new Jackson3JsonCore(tools.jackson.databind.json.JsonMapper
+        .builder().enable(tools.jackson.databind.SerializationFeature.INDENT_OUTPUT).build()));
+    assertWritesViewsLikeValues(new JacksonJsonCore(new com.fasterxml.jackson.databind.ObjectMapper()
+        .enable(com.fasterxml.jackson.databind.SerializationFeature.INDENT_OUTPUT)));
+    assertWritesViewsLikeValues(
+        new GsonJsonCore(new com.google.gson.GsonBuilder().setPrettyPrinting().create()));
+    assertWritesViewsLikeValues(new Jackson3JsonCore());
+    assertWritesViewsLikeValues(new JacksonJsonCore());
+    assertWritesViewsLikeValues(new GsonJsonCore());
+    assertWritesViewsLikeValues(new OrgJsonCore());
+    assertWritesViewsLikeValues(new JakartaJsonCore());
+
+    JsonValueCore<?> value = new Jackson3JsonCore().parse(SAMPLE);
+    assertTrue(new Jackson3JsonCore(tools.jackson.databind.json.JsonMapper.builder()
+        .enable(tools.jackson.databind.SerializationFeature.INDENT_OUTPUT).build())
+        .toJson(JsonValueUtils.unmodifiableValue(value)).contains("\n"));
+  }
+
+  @Test
+  public void testCoresRejectViewsOfOtherLibrariesAndForeignValues() {
+    JsonValueBase<?> gsonView = JsonValueUtils.unmodifiableValue(new GsonJsonCore().parse("[]"));
+    JsonValueBase<?> jackson3View =
+        JsonValueUtils.unmodifiableValue(new Jackson3JsonCore().parse("[]"));
+    // A JsonValueBase from outside this library, which is no JsonValueCore
+    JsonValueBase<?> foreign = UnmodifiableJsonTest.foreign(JsonValueBase.class,
+        new GsonJsonCore().parse("[]"), java.util.Map.of());
+
+    for (JsonCore<?> core : java.util.List.<JsonCore<?>>of(new Jackson3JsonCore(),
+        new JacksonJsonCore(), new GsonJsonCore())) {
+      JsonValueBase<?> otherView = core instanceof GsonJsonCore ? jackson3View : gsonView;
+      assertThrows(IllegalArgumentException.class, () -> core.toJson(otherView));
+      assertThrows(IllegalArgumentException.class, () -> core.toJson(foreign));
+      assertThrows(IllegalArgumentException.class,
+          () -> core.toJson(JsonValueUtils.unmodifiableValue(foreign)));
+      assertThrows(NullPointerException.class, () -> core.toJson((JsonValueBase<?>) null));
+    }
+    // The default implementation writes any value with its own toJson, and never unwraps a view
+    assertEquals("[]", new OrgJsonCore().toJson(foreign));
+    assertEquals("[]", new JakartaJsonCore().toJson(gsonView));
+  }
+
+  @Test
+  public void testSubclassesNeverReceiveTheValueAViewWraps() {
+    java.util.List<JsonValueCore<?>> received = new java.util.ArrayList<>();
+    java.util.List<JsonCore<?>> subclasses = java.util.List.of(new Jackson3JsonCore() {
+      @Override
+      public String toJson(JsonValueCore<?> jsonValue) {
+        received.add(jsonValue);
+        return super.toJson(jsonValue);
+      }
+    }, new JacksonJsonCore() {
+      @Override
+      public String toJson(JsonValueCore<?> jsonValue) {
+        received.add(jsonValue);
+        return super.toJson(jsonValue);
+      }
+    }, new GsonJsonCore() {
+      @Override
+      public String toJson(JsonValueCore<?> jsonValue) {
+        received.add(jsonValue);
+        return super.toJson(jsonValue);
+      }
+    });
+    for (JsonCore<?> core : subclasses) {
+      JsonValueCore<?> value = core.parse(SAMPLE);
+      assertEquals(value.toJson(), core.toJson(JsonValueUtils.unmodifiableValue(value)));
+      assertEquals(value.toJson(), core.toJson(JsonValueUtils.unmodifiableObject(value.asObject())));
+    }
+    assertEquals(java.util.List.of(), received);
+  }
+
+  @Test
+  public void testDefaultWritesCoreValuesWithTheCoreAndViewsWithTheirOwnToJson() {
+    java.util.List<JsonValueCore<?>> received = new java.util.ArrayList<>();
+    // A JsonCore from outside this library, which writes with its own settings
+    JsonCore<GsonJsonValue> outside = new JsonCore<GsonJsonValue>() {
+      @Override
+      public GsonJsonValue parse(String json) {
+        return new GsonJsonCore().parse(json);
+      }
+
+      @Override
+      public GsonJsonValue parse(java.io.Reader jsonReader) throws IOException {
+        return new GsonJsonCore().parse(jsonReader);
+      }
+
+      @Override
+      public String toJson(JsonValueCore<?> jsonValue) {
+        received.add(jsonValue);
+        return "written by the core";
+      }
+    };
+    JsonValueCore<?> value = outside.parse("[1]");
+    JsonValueBase<?> base = value;
+    assertEquals("written by the core", outside.toJson(base));
+    assertEquals(java.util.List.of(value), received);
+
+    received.clear();
+    assertEquals("[1]", outside.toJson(JsonValueUtils.unmodifiableValue(value)));
+    assertEquals(java.util.List.of(), received);
+  }
+
 }
