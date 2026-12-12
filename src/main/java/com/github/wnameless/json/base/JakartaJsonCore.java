@@ -39,13 +39,20 @@ import jakarta.json.JsonReaderFactory;
  */
 public class JakartaJsonCore implements JsonCore<JakartaJsonValue> {
 
+  // Json#createReader looks up the JSON-P provider on every call, which costs more than parsing
+  // a small value, so the default factory is created once
+  private static class LazyHolder {
+    public static final JsonReaderFactory INSTANCE = Json.createReaderFactory(null);
+  }
+
   private final JsonReaderFactory factory;
 
   /**
-   * Creates a {@link JakartaJsonCore} that reads with {@link Json#createReader}.
+   * Creates a {@link JakartaJsonCore} that reads as {@link Json#createReader} does: with the default
+   * JSON-P provider and no configuration. It shares one {@link JsonReaderFactory} for that.
    */
   public JakartaJsonCore() {
-    factory = null;
+    factory = LazyHolder.INSTANCE;
   }
 
   /**
@@ -61,18 +68,12 @@ public class JakartaJsonCore implements JsonCore<JakartaJsonValue> {
 
   @Override
   public JakartaJsonValue parse(String json) {
-    if (factory != null) {
-      return new JakartaJsonValue(factory.createReader(new StringReader(json)).readValue());
-    }
-    return new JakartaJsonValue(Json.createReader(new StringReader(json)).readValue());
+    return new JakartaJsonValue(factory.createReader(new StringReader(json)).readValue());
   }
 
   @Override
   public JakartaJsonValue parse(Reader jsonReader) throws IOException {
-    if (factory != null) {
-      return new JakartaJsonValue(factory.createReader(jsonReader).readValue());
-    }
-    return new JakartaJsonValue(Json.createReader(jsonReader).readValue());
+    return new JakartaJsonValue(factory.createReader(jsonReader).readValue());
   }
 
 }

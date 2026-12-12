@@ -78,3 +78,4 @@ Version 3.2.0
 * Fix OrgJsonValue#asNumber (and so #toMap / #toList) returning org.json's own Number types, e.g. BigDecimal for 1.5, instead of the types the other implementations return; written as text, 1e2 now gives 100, not 1E+2
 * Fix JakartaJsonValue, JakartaJsonObject and JakartaJsonArray losing changes made through nested wrappers: they now share changeable nodes, so changes show in the parent and the root, as on the other implementations, and set / add / remove no longer copy the whole object or array on every change
 * Document in JsonValueCore, JsonObjectCore and JsonArrayCore that changes through nested wrappers show in the parent on every implementation
+* Speed up JakartaJsonCore#parse (no-arg constructor) and writing changed Jakarta values about 20 times by creating the JSON-P reader and builder factories once, instead of looking up the provider on every call

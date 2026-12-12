@@ -16,7 +16,9 @@
 package com.github.wnameless.json.base;
 
 import java.util.Objects;
+import jakarta.json.Json;
 import jakarta.json.JsonArray;
+import jakarta.json.JsonBuilderFactory;
 import jakarta.json.JsonObject;
 import jakarta.json.JsonValue;
 
@@ -34,6 +36,12 @@ import jakarta.json.JsonValue;
  * {@link JakartaNode}.
  */
 interface JakartaNode {
+
+  /**
+   * Builds the Jakarta values of changed nodes. Json#createObjectBuilder and #createArrayBuilder
+   * look up the JSON-P provider on every call, which costs more than building a small object.
+   */
+  JsonBuilderFactory BUILDERS = Json.createBuilderFactory(null);
 
   /**
    * Returns the Jakarta value this node holds now. Unchanged nodes, and unchanged parts of changed

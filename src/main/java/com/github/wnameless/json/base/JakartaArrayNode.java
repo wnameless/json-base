@@ -17,7 +17,6 @@ package com.github.wnameless.json.base;
 
 import java.util.ArrayList;
 import java.util.List;
-import jakarta.json.Json;
 import jakarta.json.JsonArray;
 import jakarta.json.JsonArrayBuilder;
 import jakarta.json.JsonValue;
@@ -88,7 +87,7 @@ final class JakartaArrayNode implements JakartaNode {
   public JsonArray build() {
     if (built != null && (elements == null || childrenUnchanged())) return built;
 
-    JsonArrayBuilder builder = Json.createArrayBuilder();
+    JsonArrayBuilder builder = BUILDERS.createArrayBuilder();
     elements.forEach(content -> builder.add(JakartaNode.toJsonValue(content)));
     built = builder.build();
     return built;

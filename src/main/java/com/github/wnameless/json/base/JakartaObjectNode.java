@@ -19,7 +19,6 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Set;
-import jakarta.json.Json;
 import jakarta.json.JsonObject;
 import jakarta.json.JsonObjectBuilder;
 import jakarta.json.JsonValue;
@@ -94,7 +93,7 @@ final class JakartaObjectNode implements JakartaNode {
   public JsonObject build() {
     if (built != null && (members == null || childrenUnchanged())) return built;
 
-    JsonObjectBuilder builder = Json.createObjectBuilder();
+    JsonObjectBuilder builder = BUILDERS.createObjectBuilder();
     members.forEach((name, content) -> builder.add(name, JakartaNode.toJsonValue(content)));
     built = builder.build();
     return built;
