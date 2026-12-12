@@ -135,7 +135,13 @@ System.out.println(JsonPrinter.prettyPrint(obj.toJson()));
 //   "abc" : 123,
 //   "def" : [ 4.56, true ]
 // }
+
+// Since 3.3.0, it also prints any JsonValueBase from the tree itself, with no JSON library:
+// the same output on every implementation, including your own JsonValueBase implementations
+System.out.println(JsonPrinter.minimalPrint(obj));
+// {"abc":123,"def":[4.56,true]}
 ```
+`JsonPrinter#minimalPrint(JsonValueBase)` and `#prettyPrint(JsonValueBase)` read a value only through the JsonValueBase interfaces. Strings are escaped as JSON requires, numbers are printed as `asBigDecimal().toString()` so the value and scale stay exact (`1e2` is printed as `1E+2`), and a non-finite number (e.g. `1e400` read by Jackson by default) is printed as the string `"Infinity"`, `"-Infinity"` or `"NaN"`, as Jackson and json-flattener write it. Write settings of a JSON library (e.g. Gson HTML escaping) do not apply: use `JsonCore#toJson` for those.
 
 ## Important
 Although this library provides wrappers for Jackson 2 and 3, Gson, org.json and Jakarta, you still need to include the JSON implementation library which you are using in your dependencies.
@@ -167,7 +173,7 @@ UnmodifiableJsonObject a = view.asObject().get("a").asObject(); // children are 
 ```
 - Like Collections#unmodifiableList, it is a view, not a copy: nothing can be changed through the view or through any value it hands out, but changes made through the wrapped value show in it. To get a value nobody can change, wrap a copy, e.g. `JsonValueUtils.unmodifiableValue(jsonCore.parse(value.toJson()))`.
 - A view is equal to whatever the wrapped value is equal to, in both directions, with the same hashCode. As between the implementations themselves, only values of the same JSON library can be equal.
-- `toJson()` writes as the wrapped value does. `JsonCore#toJson(JsonValueBase)` writes a view with the settings of the core (Jackson ObjectMapper, Gson), as it does the wrapped value.
+- `toJson()` writes as the wrapped value does. `JsonCore#toJson(JsonValueBase)` writes a view with the settings of the core (Jackson ObjectMapper, Gson), as it does the wrapped value. `JsonPrinter#minimalPrint(JsonValueBase)` prints it with no JSON library.
 - Reading a view from several threads at once is safe whenever reading the wrapped value is.
 ### JsonCore
 ```java

@@ -86,3 +86,4 @@ Version 3.3.0
 + Add JsonValueUtils#unmodifiableValue, #unmodifiableObject and #unmodifiableArray, which return read-only views (UnmodifiableJsonValue, UnmodifiableJsonObject, UnmodifiableJsonArray) of any JSON value
 + Add JsonCore#toJson(JsonValueBase), which writes views and other JsonValueBase values with the settings of JacksonJsonCore, Jackson3JsonCore and GsonJsonCore
 * Make the equals of every JSON wrapper accept unmodifiable views, so views and the values they wrap are equal both ways
++ Add JsonPrinter#minimalPrint(JsonValueBase) and #prettyPrint(JsonValueBase), which print any JSON value from its tree with no JSON library, so even a plain JsonValueBase implementation can be written as JSON

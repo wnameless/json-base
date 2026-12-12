@@ -17,11 +17,15 @@ package com.github.wnameless.json.base;
 
 import java.util.ArrayDeque;
 import java.util.Deque;
+import java.util.Map.Entry;
+import java.util.Objects;
 
 /**
  * 
  * {@link JsonPrinter} reprints any JSON input into minimal or pretty form. It only uses Java native
  * string processing to generate the output and no additional explicit JSON library is required.
+ * It also prints any {@link JsonValueBase} by reading it through its interface alone, so it needs
+ * no {@link JsonCore} and works on any implementation, even one with no JSON library behind it.
  * 
  * @author Wei-Ming Wu
  *
@@ -68,6 +72,80 @@ public final class JsonPrinter {
   }
 
   /**
+   * Prints given {@link JsonValueBase} as minimal JSON, reading it only through the
+   * {@link JsonValueBase}, {@link JsonObjectBase} and {@link JsonArrayBase} interfaces. Unlike
+   * {@link Jsonable#toJson()} and {@link JsonCore#toJson(JsonValueCore)}, it needs no JSON library,
+   * so it works on any implementation, and every implementation is printed by the same rules:
+   * <ul>
+   * <li>Object members are printed in the order of {@link JsonObjectBase#iterator()}, null members
+   * included.</li>
+   * <li>Strings are escaped as {@link #toJsonString(String)} does.</li>
+   * <li>Numbers are printed as {@code asBigDecimal().toString()}, which keeps the value and scale
+   * exactly, so parsing the output gives the same {@link JsonValueBase#asNumber()} types: e.g.
+   * {@code 1e2} is printed as {@code 1E+2} and {@code 1.50} as {@code 1.50}. A negative zero is
+   * printed as {@code 0}, since {@link java.math.BigDecimal} has none.</li>
+   * <li>A number whose {@link JsonValueBase#asNumber()} is a non-finite {@link Double} or
+   * {@link Float}, such as Jackson's default reading of {@code 1e400}, is printed as the string
+   * {@code "Infinity"}, {@code "-Infinity"} or {@code "NaN"}, since JSON has no literal for it, as
+   * Jackson and json-flattener write it.</li>
+   * </ul>
+   * Write settings of a JSON library, such as HTML escaping, do not apply: use
+   * {@link JsonCore#toJson(JsonValueCore)} for those. The value is read recursively, as
+   * {@link JsonValueUtils#toObject(JsonValueBase)} does.
+   * 
+   * @param jsonValue any {@link JsonValueBase}
+   * @return a minimal print JSON
+   * @throws NullPointerException if given jsonValue is null
+   * @throws IllegalStateException if a value in given jsonValue is not represented as any JSON
+   *         value
+   */
+  public static String minimalPrint(JsonValueBase<?> jsonValue) {
+    StringBuilder minimalPrintBuilder = new StringBuilder();
+    print(Objects.requireNonNull(jsonValue), minimalPrintBuilder);
+    return minimalPrintBuilder.toString();
+  }
+
+  private static void print(JsonValueBase<?> jsonValue, StringBuilder builder) {
+    if (jsonValue.isNull()) {
+      builder.append("null");
+    } else if (jsonValue.isBoolean()) {
+      builder.append(jsonValue.asBoolean());
+    } else if (jsonValue.isString()) {
+      appendJsonString(jsonValue.asString(), builder);
+    } else if (jsonValue.isNumber()) {
+      Number number = jsonValue.asNumber();
+      if (number instanceof Double d && !Double.isFinite(d)
+          || number instanceof Float f && !Float.isFinite(f)) {
+        builder.append('"').append(number).append('"');
+      } else {
+        builder.append(jsonValue.asBigDecimal());
+      }
+    } else if (jsonValue.isArray()) {
+      builder.append('[');
+      String separator = "";
+      for (JsonValueBase<?> element : jsonValue.asArray()) {
+        builder.append(separator);
+        print(element, builder);
+        separator = ",";
+      }
+      builder.append(']');
+    } else if (jsonValue.isObject()) {
+      builder.append('{');
+      String separator = "";
+      for (Entry<String, ? extends JsonValueBase<?>> member : jsonValue.asObject()) {
+        builder.append(separator);
+        appendJsonString(member.getKey(), builder);
+        builder.append(':');
+        print(member.getValue(), builder);
+        separator = ",";
+      }
+      builder.append('}');
+    } else {
+      throw new IllegalStateException();
+    }
+  }
+
+  /**
    * Returns a pretty print JSON of any JSON input.
    * 
    * @param json any JSON
@@ -75,6 +153,35 @@ public final class JsonPrinter {
    */
   public static String prettyPrint(String json) {
     return prettyPrint(json, "  ");
+  }
+
+  /**
+   * Prints given {@link JsonValueBase} as pretty JSON, by the rules of
+   * {@link #minimalPrint(JsonValueBase)} and in the layout of {@link #prettyPrint(String)}.
+   * 
+   * @param jsonValue any {@link JsonValueBase}
+   * @return a pretty print JSON
+   * @throws NullPointerException if given jsonValue is null
+   * @throws IllegalStateException if a value in given jsonValue is not represented as any JSON
+   *         value
+   */
+  public static String prettyPrint(JsonValueBase<?> jsonValue) {
+    return prettyPrint(minimalPrint(jsonValue));
+  }
+
+  /**
+   * Prints given {@link JsonValueBase} as pretty JSON, by the rules of
+   * {@link #minimalPrint(JsonValueBase)} and in the layout of {@link #prettyPrint(String, String)}.
+   * 
+   * @param jsonValue any {@link JsonValueBase}
+   * @param indentStr a string to use as an indent
+   * @return a pretty print JSON
+   * @throws NullPointerException if given jsonValue is null
+   * @throws IllegalStateException if a value in given jsonValue is not represented as any JSON
+   *         value
+   */
+  public static String prettyPrint(JsonValueBase<?> jsonValue, String indentStr) {
+    return prettyPrint(minimalPrint(jsonValue), indentStr);
   }
 
   /**
@@ -231,7 +338,11 @@ public final class JsonPrinter {
     }
 
     StringBuilder sb = new StringBuilder();
+    appendJsonString(javaString, sb);
+    return sb.toString();
+  }
 
+  private static void appendJsonString(String javaString, StringBuilder sb) {
     sb.append('"');
     for (int i = 0; i < javaString.length(); i++) {
       char c = javaString.charAt(i);
@@ -268,8 +379,6 @@ public final class JsonPrinter {
       }
     }
     sb.append('"');
-
-    return sb.toString();
   }
 
 }

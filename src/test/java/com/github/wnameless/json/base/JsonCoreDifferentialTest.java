@@ -107,10 +107,19 @@ public class JsonCoreDifferentialTest {
     outputs.add(core.toJson(value));
     outputs.add(JsonPrinter.minimalPrint(value.toJson()));
     outputs.add(JsonPrinter.prettyPrint(value.toJson()));
+    // Printed from the tree, with no JSON library
+    String printed = JsonPrinter.minimalPrint(value);
+    outputs.add(printed);
+    outputs.add(JsonPrinter.prettyPrint(value));
     for (String output : outputs) {
       assertSameData(expected, JsonValueUtils.toObject(core.parse(output)), ordered,
           name + " reparse of " + output, json);
     }
+    // Numbers are printed with their scale, so the reparse returns the same Number types
+    Object read = JsonValueUtils.toObject(value);
+    Object reread = JsonValueUtils.toObject(core.parse(printed));
+    assertTrue(sameTypes(read, reread), () -> name + " number types after printing\n  input:    "
+        + json + "\n  printed:  " + printed + "\n  read:     " + read + "\n  reread:   " + reread);
   }
 
   private static void assertSameData(Object expected, Object actual, boolean ordered,

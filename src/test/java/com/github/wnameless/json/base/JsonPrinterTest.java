@@ -36,10 +36,19 @@ public class JsonPrinterTest {
   @Test
   public void testException() {
     assertThrows(NullPointerException.class, () -> {
-      JsonPrinter.minimalPrint(null);
+      JsonPrinter.minimalPrint((String) null);
     });
     assertThrows(NullPointerException.class, () -> {
-      JsonPrinter.prettyPrint(null);
+      JsonPrinter.prettyPrint((String) null);
+    });
+    assertThrows(NullPointerException.class, () -> {
+      JsonPrinter.minimalPrint((JsonValueBase<?>) null);
+    });
+    assertThrows(NullPointerException.class, () -> {
+      JsonPrinter.prettyPrint((JsonValueBase<?>) null);
+    });
+    assertThrows(NullPointerException.class, () -> {
+      JsonPrinter.prettyPrint((JsonValueBase<?>) null, "  ");
     });
   }
 
