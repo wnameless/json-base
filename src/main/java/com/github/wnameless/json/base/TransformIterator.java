@@ -20,7 +20,11 @@ import java.util.function.Function;
 
 /**
  * 
- * An iterator wrapper is made to transform each element inside an iterator.
+ * An iterator wrapper is made to transform each element inside an iterator.<br>
+ * <br>
+ * It does not support {@link #remove()}, which always throws {@link UnsupportedOperationException}
+ * whether or not the given iterator supports it. json-base relies on this: the iterators of
+ * {@link JsonObjectBase#names()} and of the unmodifiable views must not change the data.
  * 
  * @author Wei-Ming Wu
  *
@@ -29,16 +33,18 @@ import java.util.function.Function;
  */
 public final class TransformIterator<I, O> implements Iterator<O> {
 
-  private final Iterator<I> iterator;
-  private final Function<I, O> transformer;
+  private final Iterator<? extends I> iterator;
+  private final Function<? super I, ? extends O> transformer;
 
   /**
    * Creates a {@link TransformIterator}.
    * 
    * @param iterator an {@link Iterator}
    * @param transformer is used to transform each element of the input iterator
+   * @throws NullPointerException if given iterator or transformer is null
    */
-  public TransformIterator(Iterator<I> iterator, Function<I, O> transformer) {
+  public TransformIterator(Iterator<? extends I> iterator,
+      Function<? super I, ? extends O> transformer) {
     if (iterator == null) throw new NullPointerException();
     if (transformer == null) throw new NullPointerException();
     this.iterator = iterator;

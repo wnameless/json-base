@@ -96,3 +96,4 @@ Version 3.2.0
 * Change the scope of tools.jackson.core:jackson-databind (Jackson 3) to provided, like the other JSON libraries: json-base no longer brings Jackson 3 with it, so add it to your own dependencies to use Jackson3JsonCore
 + Add JsonValueUtils#isUnmodifiable, which tells unmodifiable views apart from other values and lets another JsonValueBase implementation keep equals symmetric with views
 * Make JacksonJsonCore#parse(String) and #toJson throw UncheckedIOException (a RuntimeException) instead of a plain RuntimeException, with the JsonProcessingException as its cause
+* Widen the TransformIterator constructor to take Iterator<? extends I> and Function<? super I, ? extends O>, and document that its remove() is not supported
