@@ -31,8 +31,8 @@ import com.google.gson.JsonElement;
  */
 public class GsonJsonCore implements JsonCore<GsonJsonValue> {
 
+  // null: the default Gson. Otherwise a copy of the given Gson that serializes nulls
   private final Gson gson;
-  private final Gson writer;
 
   private static class LazyHolder {
     public static final Gson INSTANCE = new GsonBuilder().serializeNulls().create();
@@ -47,20 +47,20 @@ public class GsonJsonCore implements JsonCore<GsonJsonValue> {
    */
   public GsonJsonCore() {
     gson = null;
-    writer = null;
   }
 
   /**
-   * Creates a {@link GsonJsonCore} that parses with given {@link Gson}. {@link #toJson} writes
-   * with a copy of it that always serializes nulls; given {@link Gson} itself is not changed.
+   * Creates a {@link GsonJsonCore} with given {@link Gson}. It parses and writes with a copy of it
+   * that always serializes nulls, which only changes writing; given {@link Gson} itself is not
+   * changed.
    * 
    * @param gson a {@link Gson}
    * @throws NullPointerException if given gson is null
    */
   public GsonJsonCore(Gson gson) {
     if (gson == null) throw new NullPointerException();
-    this.gson = gson;
-    writer = gson.newBuilder().serializeNulls().create();
+    // serializeNulls only changes writing, so this copy parses exactly as given gson does
+    this.gson = gson.newBuilder().serializeNulls().create();
   }
 
   @Override
@@ -99,8 +99,8 @@ public class GsonJsonCore implements JsonCore<GsonJsonValue> {
       throw new IllegalArgumentException(
           "Source of given JsonValueCore must be a Gson JsonElement");
     }
-    if (writer == null) return jsonValue.toJson();
-    return writer.toJson(element);
+    if (gson == null) return jsonValue.toJson();
+    return gson.toJson(element);
   }
 
   /**
