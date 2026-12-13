@@ -22,6 +22,22 @@ import java.math.BigInteger;
  * 
  * {@link JsonValueBase} defines all essential methods which should be included in any JSON
  * implementation object. This interface should be used as a wrapper to a JSON value implementation.
+ * It gives read-only access: it has no methods that change data, but the data behind it may be
+ * changed through a {@link JsonValueCore}. See {@link UnmodifiableJsonValue} for a view through
+ * which nothing can be changed.
+ * <p>
+ * <b>Equality.</b> The implementations in this library are equal only to values of the same JSON
+ * library and the same wrapper kind (the value and object wrappers of one JSON object are not
+ * equal), compared by the rules of that library. Unmodifiable views are equal to the value they
+ * wrap, in both directions. Another implementation keeps {@code equals} symmetric with views by
+ * letting a view decide:
+ * 
+ * <pre>{@code
+ * public boolean equals(Object o) {
+ *   if (JsonValueUtils.isUnmodifiable(o)) return o.equals(this);
+ *   ...
+ * }
+ * }</pre>
  * 
  * @author Wei-Ming Wu
  *

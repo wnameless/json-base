@@ -189,6 +189,9 @@ library.
   - Several threads may read one tree at once, as long as none of them changes it.
 - **Input that is not JSON** (an empty string, content after the value, lenient syntax) is up to the
   library: it may throw or accept it.
+- **Threads:** as with the libraries themselves, several threads may read one tree at once, as long
+  as none of them changes it, on every library (for Jakarta, json-base makes sure of it, see above).
+  Reading while another thread changes the tree is not supported.
 
 ## Implementing the interfaces
 To support another JSON library, or data with no library behind it, implement `JsonValueBase`,
