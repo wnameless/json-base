@@ -176,6 +176,30 @@ public final class JsonValueUtils {
   }
 
   /**
+   * Checks if given object is an unmodifiable view: an {@link UnmodifiableJsonValue},
+   * {@link UnmodifiableJsonObject} or {@link UnmodifiableJsonArray}.<br>
+   * <br>
+   * Among many {@link JsonValueBase} values, it tells the views apart without a cast or a change
+   * that fails. A value that is not a view may still be read-only: only a {@link JsonValueCore}
+   * can be changed. It also keeps {@code equals} of another implementation symmetric with views,
+   * by letting the view decide, which needs no access to the value the view wraps:
+   * 
+   * <pre>{@code
+   * public boolean equals(Object o) {
+   *   if (JsonValueUtils.isUnmodifiable(o)) return o.equals(this);
+   *   ...
+   * }
+   * }</pre>
+   * 
+   * @param o any object, or null
+   * @return true if given object is an unmodifiable view, false otherwise
+   */
+  public static boolean isUnmodifiable(Object o) {
+    return o instanceof UnmodifiableJsonValue || o instanceof UnmodifiableJsonObject
+        || o instanceof UnmodifiableJsonArray;
+  }
+
+  /**
    * Returns the value an unmodifiable view wraps, or the given object if it is not a view. The
    * implementations unwrap the other side in equals, so that they and the views compare both ways.
    * Package-private: handing the wrapped value out would defeat the views.

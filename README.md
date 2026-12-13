@@ -166,6 +166,9 @@ view.asObject().get("tags");  // children are views too
   parse it, `jsonCore.parse(view.toJson())`.
 - A view equals the value it wraps, in both directions. `jsonCore.toJson(view)` and `JsonPrinter`
   write it like the wrapped value.
+- `JsonValueUtils.isUnmodifiable(value)` tells views apart from other values, e.g. before changing a
+  value of unknown origin. A value that is not a view may still be read-only: only a
+  `JsonValueCore` can be changed.
 
 ## Library differences
 json-base does not change what a library does: configure it through its core, or choose another
@@ -190,8 +193,24 @@ library.
 ## Implementing the interfaces
 To support another JSON library, or data with no library behind it, implement `JsonValueBase`,
 `JsonObjectBase` and `JsonArrayBase` for read-only access, and also `JsonCore`, `JsonValueCore`,
-`JsonObjectCore` and `JsonArrayCore` for changes. An implementation with no JSON library behind it
-can implement `toJson()` as `return JsonPrinter.minimalPrint(this);`. One that wraps a JSON library
-should write with that library instead.
+`JsonObjectCore` and `JsonArrayCore` for changes. The implementations in this library keep these
+rules, and code written against the interfaces may rely on them:
+- `get`, `set` and `remove` of an array throw `IndexOutOfBoundsException` for an index out of
+  range; `set` does not extend the array.
+- `set` and `add` throw `ClassCastException` for a value whose source is not of the same library.
+- Changes made through the values `asObject()`, `asArray()`, `get` and iteration hand out show in
+  their parents.
+- `equals` is symmetric with unmodifiable views when it lets a view decide, which needs no access
+  to the value the view wraps:
+  ```java
+  public boolean equals(Object o) {
+    if (JsonValueUtils.isUnmodifiable(o)) return o.equals(this);
+    ...
+  }
+  ```
+
+An implementation with no JSON library behind it can implement `toJson()` as
+`return JsonPrinter.minimalPrint(this);`. One that wraps a JSON library should write with that
+library instead.
 
 See the [javadoc](https://javadoc.io/doc/com.github.wnameless.json/json-base) for every method.

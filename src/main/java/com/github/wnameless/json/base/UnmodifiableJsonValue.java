@@ -32,7 +32,15 @@ import java.math.BigInteger;
  * An unmodifiable view is equal to another value when the value it wraps is: views and the values
  * they wrap compare by the rules of the wrapped implementation, so only values of the same JSON
  * library can be equal. The implementations in this library compare with views in both
- * directions; another implementation of {@link JsonValueBase} does so only if it unwraps views too.
+ * directions. Another implementation of {@link JsonValueBase} does so if its {@code equals} lets a
+ * view decide, which needs no access to the wrapped value:
+ * 
+ * <pre>{@code
+ * public boolean equals(Object o) {
+ *   if (JsonValueUtils.isUnmodifiable(o)) return o.equals(this);
+ *   ...
+ * }
+ * }</pre>
  * 
  * @author Wei-Ming Wu
  *

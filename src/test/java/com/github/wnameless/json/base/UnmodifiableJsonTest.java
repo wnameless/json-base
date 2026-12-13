@@ -166,6 +166,57 @@ public class UnmodifiableJsonTest {
   }
 
   @Test
+  public void testIsUnmodifiable() {
+    for (JsonCore<?> core : cores()) {
+      JsonValueCore<?> value = core.parse(JSON);
+      JsonObjectCore<?> object = value.asObject();
+      JsonArrayCore<?> array = object.get("arr").asArray();
+      assertTrue(JsonValueUtils.isUnmodifiable(unmodifiableValue(value)));
+      assertTrue(JsonValueUtils.isUnmodifiable(unmodifiableObject(object)));
+      assertTrue(JsonValueUtils.isUnmodifiable(unmodifiableArray(array)));
+      // Values handed out by a view are views too
+      assertTrue(JsonValueUtils.isUnmodifiable(unmodifiableObject(object).get("arr")));
+      assertTrue(JsonValueUtils.isUnmodifiable(unmodifiableValue(value).asObject()));
+      assertFalse(JsonValueUtils.isUnmodifiable(value));
+      assertFalse(JsonValueUtils.isUnmodifiable(object));
+      assertFalse(JsonValueUtils.isUnmodifiable(array));
+    }
+    assertFalse(JsonValueUtils.isUnmodifiable(null));
+    assertFalse(JsonValueUtils.isUnmodifiable("{}"));
+  }
+
+  // A JsonValueBase of another implementation holding a string, whose equals lets a view decide as
+  // the javadoc of JsonValueUtils#isUnmodifiable shows
+  static JsonValueBase<?> thirdParty(String s) {
+    return (JsonValueBase<?>) Proxy.newProxyInstance(JsonValueBase.class.getClassLoader(),
+        new Class<?>[] {JsonValueBase.class}, (proxy, method, args) -> switch (method.getName()) {
+          case "isString" -> true;
+          case "asString", "toJson", "toString" -> s;
+          case "asValue" -> proxy;
+          case "hashCode" -> s.hashCode();
+          case "equals" -> {
+            Object o = args[0];
+            if (JsonValueUtils.isUnmodifiable(o)) yield o.equals(proxy);
+            yield o instanceof JsonValueBase<?> v && Proxy.isProxyClass(o.getClass())
+                && s.equals(v.asString());
+          }
+          default -> false;
+        });
+  }
+
+  @Test
+  public void testAnotherImplementationLettingViewsDecideIsSymmetric() {
+    JsonValueBase<?> value = thirdParty("v");
+    JsonValueBase<?> same = thirdParty("v");
+    UnmodifiableJsonValue view = unmodifiableValue(value);
+    assertEquals(view, same);
+    assertEquals(same, view);
+    assertEquals(view.hashCode(), same.hashCode());
+    assertNotEquals(thirdParty("w"), view);
+    assertNotEquals(view, thirdParty("w"));
+  }
+
+  @Test
   public void testViewsReadTheSame() {
     for (JsonCore<?> core : cores()) {
       JsonValueCore<?> value = core.parse(JSON);
