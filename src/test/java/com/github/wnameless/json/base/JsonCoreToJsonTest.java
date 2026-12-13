@@ -196,9 +196,12 @@ public class JsonCoreToJsonTest {
     // The core's own (lowered) write limit applies too
     JacksonJsonCore core = new JacksonJsonCore(jacksonMapper(2));
     JacksonJsonValue value = new JacksonJsonCore().parse("[[[]]]");
-    RuntimeException e = assertThrows(RuntimeException.class, () -> core.toJson(value));
+    java.io.UncheckedIOException e =
+        assertThrows(java.io.UncheckedIOException.class, () -> core.toJson(value));
     assertInstanceOf(com.fasterxml.jackson.core.exc.StreamConstraintsException.class,
         e.getCause());
+    // Still a RuntimeException, so code that caught one before still does
+    assertInstanceOf(RuntimeException.class, e);
   }
 
   // Gson

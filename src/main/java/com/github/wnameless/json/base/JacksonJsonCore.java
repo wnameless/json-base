@@ -17,6 +17,7 @@ package com.github.wnameless.json.base;
 
 import java.io.IOException;
 import java.io.Reader;
+import java.io.UncheckedIOException;
 import java.util.Objects;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
@@ -60,12 +61,20 @@ public class JacksonJsonCore implements JsonCore<JacksonJsonValue> {
     this.mapper = mapper;
   }
 
+  /**
+   * Creates a {@link JacksonJsonValue} by given JSON string.
+   * 
+   * @param json any JSON string
+   * @return a {@link JacksonJsonValue}
+   * @throws UncheckedIOException if Jackson cannot read given JSON string; its cause is the
+   *         {@link JsonProcessingException} Jackson threw
+   */
   @Override
   public JacksonJsonValue parse(String json) {
     try {
       return new JacksonJsonValue(getInstance().readTree(json));
     } catch (JsonProcessingException e) {
-      throw new RuntimeException(e);
+      throw new UncheckedIOException(e);
     }
   }
 
@@ -84,6 +93,9 @@ public class JacksonJsonCore implements JsonCore<JacksonJsonValue> {
    * @return a JSON string
    * @throws IllegalArgumentException if the source of given {@link JsonValueCore} is not a
    *         Jackson {@link JsonNode}
+   * @throws UncheckedIOException if the {@link ObjectMapper} cannot write it (e.g. it is nested
+   *         deeper than {@code StreamWriteConstraints} allow); its cause is the
+   *         {@link JsonProcessingException} Jackson threw
    */
   @Override
   public String toJson(JsonValueCore<?> jsonValue) {
@@ -101,7 +113,7 @@ public class JacksonJsonCore implements JsonCore<JacksonJsonValue> {
     try {
       return mapper.writeValueAsString(node);
     } catch (JsonProcessingException e) {
-      throw new RuntimeException(e);
+      throw new UncheckedIOException(e);
     }
   }
 

@@ -122,9 +122,10 @@ public class JsonCoreTest {
     assertEquals(jsonValue, new JacksonJsonCore(mapper).parse(json));
     assertEquals(jsonValue, new JacksonJsonCore(mapper).parse(new StringReader(json)));
 
-    assertThrows(RuntimeException.class, () -> {
+    java.io.UncheckedIOException e = assertThrows(java.io.UncheckedIOException.class, () -> {
       new JacksonJsonCore().parse("\"abc");
     });
+    assertInstanceOf(com.fasterxml.jackson.core.JsonProcessingException.class, e.getCause());
   }
 
   @Test
