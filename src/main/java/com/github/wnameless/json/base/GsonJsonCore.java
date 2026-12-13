@@ -52,7 +52,7 @@ public class GsonJsonCore implements JsonCore<GsonJsonValue> {
 
   /**
    * Creates a {@link GsonJsonCore} that parses with given {@link Gson}. {@link #toJson} writes
-   * with a copy of it that always serializes nulls.
+   * with a copy of it that always serializes nulls; given {@link Gson} itself is not changed.
    * 
    * @param gson a {@link Gson}
    * @throws NullPointerException if given gson is null
@@ -78,8 +78,9 @@ public class GsonJsonCore implements JsonCore<GsonJsonValue> {
    * {@link GsonJsonCore}, so its write settings (e.g. {@link GsonBuilder#setPrettyPrinting()},
    * {@link GsonBuilder#disableHtmlEscaping()}) apply. Nulls are always written, even if the
    * {@link Gson} does not {@link GsonBuilder#serializeNulls()}, because dropping them would change
-   * the JSON data. A {@link GsonJsonCore} created without a {@link Gson} returns
-   * {@code jsonValue.toJson()}.
+   * the JSON data. To write exactly as a {@link Gson} does, null members dropped included, use
+   * {@code gson.toJson(jsonValue.getSource())}. A {@link GsonJsonCore} created without a
+   * {@link Gson} returns {@code jsonValue.toJson()}.
    * 
    * @param jsonValue a {@link JsonValueCore} whose source is a {@link JsonElement}
    * @return a JSON string

@@ -134,7 +134,8 @@ jsonCore.toJson(jsonCore.parse("{\"a\":null}"));
 // }
 ```
 - `GsonJsonCore` always writes nulls, even if its `Gson` does not `serializeNulls()`, so no member
-  is dropped.
+  is dropped. To write exactly as your `Gson` does, null members dropped included, use
+  `gson.toJson(value.getSource())`.
 - `OrgJsonCore`, `JakartaJsonCore` and cores created without settings write as `value.toJson()`
   does.
 - The Jackson and Gson cores throw `IllegalArgumentException` for a value of another library.
